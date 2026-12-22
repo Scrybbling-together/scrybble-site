@@ -2,18 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\BlogPosts;
 use Illuminate\Contracts\View\View;
 
 class BlogController extends Controller
 {
-    public function show(string $slug): View
+    public function show(string $slug, BlogPosts $blogPosts): View
     {
-        $posts = [
-            'understanding-remarkable-coordinate-system' => 'pages.blog.understanding-remarkable-coordinate-system',
-        ];
+        $post = $blogPosts->all()->firstWhere('slug', $slug);
 
-        abort_if(! array_key_exists($slug, $posts), 404);
+        abort_if($post === null, 404);
 
-        return view($posts[$slug]);
+        return view($post->view);
     }
 }
