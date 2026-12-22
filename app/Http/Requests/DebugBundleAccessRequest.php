@@ -17,7 +17,7 @@ class DebugBundleAccessRequest extends FormRequest
         $user = $this->user();
 
         // Admin (user ID 1) can access any sync
-        if ($user?->id === 1) {
+        if ($user?->can('admin')) {
             return true;
         }
 

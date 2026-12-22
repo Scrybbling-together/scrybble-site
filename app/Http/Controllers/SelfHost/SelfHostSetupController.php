@@ -4,6 +4,7 @@ namespace App\Http\Controllers\SelfHost;
 
 use App\Enums\SelfHostSetupState;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Gate;
 use Laravel\Passport\Passport;
 
 /**
@@ -18,7 +19,7 @@ class SelfHostSetupController extends Controller
             ->first(['secret', 'id']);
 
         $state = match (true) {
-            auth()->id() !== 1 => SelfHostSetupState::NotAdmin,
+            ! Gate::allows('admin') => SelfHostSetupState::NotAdmin,
             $obsidianClient === null => SelfHostSetupState::NotInitialized,
             default => SelfHostSetupState::Ready,
         };
