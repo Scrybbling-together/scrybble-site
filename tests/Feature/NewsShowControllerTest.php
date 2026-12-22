@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\BlogCategory;
 use Database\Factories\CategoryFactory;
 use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Factories\Sequence;
@@ -19,14 +20,24 @@ class NewsShowControllerTest extends TestCase
 
     public function test_draft_news_post_returns_404()
     {
-        PostFactory::new()->draft()->create(['slug' => 'draft-news']);
+        $news = CategoryFactory::new()->create(['name' => BlogCategory::News->value]);
+        PostFactory::new()->draft()->for($news)->create(['slug' => 'draft-news']);
 
         $this->get('/news/draft-news')->assertNotFound();
     }
 
+    public function test_post_in_another_category_returns_404()
+    {
+        $category = CategoryFactory::new()->create(['name' => 'Other']);
+        PostFactory::new()->for($category)->create(['slug' => 'other-post']);
+
+        $this->get('/news/other-post')->assertNotFound();
+    }
+
     public function test_published_news_post_renders()
     {
-        $post = PostFactory::new()->create([
+        $news = CategoryFactory::new()->create(['name' => BlogCategory::News->value]);
+        $post = PostFactory::new()->for($news)->create([
             'title' => 'Release notes',
             'slug' => 'release-notes',
         ]);
@@ -40,7 +51,7 @@ class NewsShowControllerTest extends TestCase
 
     public function test_related_posts_are_the_three_newest_other_posts_in_the_same_category()
     {
-        $category = CategoryFactory::new()->create();
+        $category = CategoryFactory::new()->create(['name' => BlogCategory::News->value]);
 
         PostFactory::new()->for($category)->create(['slug' => 'current']);
 
@@ -62,7 +73,9 @@ class NewsShowControllerTest extends TestCase
 
     public function test_related_posts_exclude_drafts_and_other_categories()
     {
-        [$category, $otherCategory] = CategoryFactory::new()->createMany(2);
+        [$category, $otherCategory] = CategoryFactory::new()
+            ->sequence(['name' => BlogCategory::News->value], ['name' => 'Other'])
+            ->createMany(2);
 
         PostFactory::new()
             ->sequence(
