@@ -14,7 +14,7 @@ use Tests\TestCase;
  * - php artisan config:clear
  * - .env
  */
-class BasicTest extends TestCase
+class HomepageTest extends TestCase
 {
     use RefreshDatabase;
 

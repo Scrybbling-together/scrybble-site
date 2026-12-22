@@ -3,7 +3,6 @@
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ConnectedGumroadLicenseController;
 use App\Http\Controllers\CustomHostInformationController;
-use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
@@ -20,7 +19,8 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', [HomeController::class, 'index']);
+Route::view('/', 'welcome');
+Route::view('/home', 'welcome')->name('home');
 Route::get('/support', fn () => view('pages.support'));
 Route::get('/about', fn () => view('pages.about'));
 Route::get('/roadmap', fn () => view('pages.roadmap'));
@@ -54,5 +54,4 @@ Route::group(['middleware' => 'auth'], static function () {
 
 // TODO: Temporarily disabled because the underlying logic was removed for security review
 // Route::get('shared_documents', [SharedDocumentsController::class, 'index']);
-Route::get('/home', [HomeController::class, 'index'])->name('home');
 Route::redirect('/app/', '/home');
