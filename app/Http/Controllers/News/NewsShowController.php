@@ -1,13 +1,14 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\News;
 
+use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Stephenjude\FilamentBlog\Models\Post;
 
-class NewsController extends Controller
+class NewsShowController extends Controller
 {
-    public function show($slug): View
+    public function __invoke($slug): View
     {
         $post = Post::with(['author', 'category'])
             ->where('slug', $slug)

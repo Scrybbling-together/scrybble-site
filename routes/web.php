@@ -5,7 +5,7 @@ use App\Http\Controllers\Blog\BlogShowController;
 use App\Http\Controllers\ConnectedGumroadLicenseController;
 use App\Http\Controllers\CustomHostInformationController;
 use App\Http\Controllers\News\NewsIndexController;
-use App\Http\Controllers\NewsController;
+use App\Http\Controllers\News\NewsShowController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -31,7 +31,7 @@ Route::get('/dashboard', fn () => view('pages.dashboard-replaced'));
 Route::get('/purchased', fn () => view('pages.purchased'));
 
 Route::get('/news', NewsIndexController::class)->name('news.index');
-Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
+Route::get('/news/{slug}', NewsShowController::class)->name('news.show');
 
 Route::get('/blog', BlogIndexController::class)->name('blog.index');
 Route::get('/blog/{slug}', BlogShowController::class)->name('blog.show');
