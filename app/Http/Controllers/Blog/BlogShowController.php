@@ -1,13 +1,14 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Blog;
 
+use App\Http\Controllers\Controller;
 use App\Services\BlogPosts;
 use Illuminate\Contracts\View\View;
 
-class BlogController extends Controller
+class BlogShowController extends Controller
 {
-    public function show(string $slug, BlogPosts $blogPosts): View
+    public function __invoke(string $slug, BlogPosts $blogPosts): View
     {
         $post = $blogPosts->all()->firstWhere('slug', $slug);
 

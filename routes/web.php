@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Blog\BlogIndexController;
-use App\Http\Controllers\BlogController;
+use App\Http\Controllers\Blog\BlogShowController;
 use App\Http\Controllers\ConnectedGumroadLicenseController;
 use App\Http\Controllers\CustomHostInformationController;
 use App\Http\Controllers\NewsController;
@@ -33,7 +33,7 @@ Route::get('/news', [NewsController::class, 'index'])->name('news.index');
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
 
 Route::get('/blog', BlogIndexController::class)->name('blog.index');
-Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
+Route::get('/blog/{slug}', BlogShowController::class)->name('blog.show');
 
 /**
  * Legal
