@@ -9,7 +9,7 @@ use Stephenjude\FilamentBlog\Models\Post;
 
 class NewsShowController extends Controller
 {
-    public function __invoke($slug): View
+    public function __invoke(string $slug): View
     {
         $post = Post::with(['author', 'category'])
             ->where('slug', $slug)
