@@ -7,20 +7,6 @@ use Stephenjude\FilamentBlog\Models\Post;
 
 class NewsController extends Controller
 {
-    public function index(): View
-    {
-        $query = Post::with(['author', 'category'])
-            ->published()
-            ->whereHas('category', fn ($q) => $q->where('name', 'News'))
-            ->orderBy('published_at', 'desc');
-
-        $posts = $query->paginate(8);
-
-        return view('pages.news.index', [
-            'posts' => $posts,
-        ]);
-    }
-
     public function show($slug): View
     {
         $post = Post::with(['author', 'category'])

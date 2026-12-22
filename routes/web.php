@@ -4,6 +4,7 @@ use App\Http\Controllers\Blog\BlogIndexController;
 use App\Http\Controllers\Blog\BlogShowController;
 use App\Http\Controllers\ConnectedGumroadLicenseController;
 use App\Http\Controllers\CustomHostInformationController;
+use App\Http\Controllers\News\NewsIndexController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ Route::get('/roadmap', fn () => view('pages.roadmap'));
 Route::get('/dashboard', fn () => view('pages.dashboard-replaced'));
 Route::get('/purchased', fn () => view('pages.purchased'));
 
-Route::get('/news', [NewsController::class, 'index'])->name('news.index');
+Route::get('/news', NewsIndexController::class)->name('news.index');
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
 
 Route::get('/blog', BlogIndexController::class)->name('blog.index');
