@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\SelfHost;
 
+use App\Enums\SelfHostSetupState;
 use App\Http\Controllers\Controller;
 use Laravel\Passport\Passport;
 
@@ -16,7 +17,14 @@ class SelfHostSetupController extends Controller
             ->where('name', 'scrybble-device-flow')
             ->first(['secret', 'id']);
 
+        $state = match (true) {
+            auth()->id() !== 1 => SelfHostSetupState::NotAdmin,
+            $obsidianClient === null => SelfHostSetupState::NotInitialized,
+            default => SelfHostSetupState::Ready,
+        };
+
         return view('selfHostInformation', [
+            'state' => $state,
             'secret' => $obsidianClient?->secret,
             'id' => $obsidianClient?->id,
         ]);
