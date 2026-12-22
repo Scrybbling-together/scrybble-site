@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Services\BlogPosts;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class BlogIndexControllerTest extends TestCase
@@ -14,14 +15,14 @@ class BlogIndexControllerTest extends TestCase
 
     public function test_blog_index_renders_the_posts_it_is_given()
     {
-        $posts = [
+        $posts = collect([
             [
                 'slug' => 'first-test-post',
                 'label' => 'Test Label',
                 'title' => 'First test post',
                 'excerpt' => 'First test excerpt',
                 'author' => 'Test Author',
-                'date' => '1st of January, 2000',
+                'date' => Carbon::create(2000, 1, 1),
             ],
             [
                 'slug' => 'second-test-post',
@@ -29,9 +30,9 @@ class BlogIndexControllerTest extends TestCase
                 'title' => 'Second test post',
                 'excerpt' => 'Second test excerpt',
                 'author' => 'Other Author',
-                'date' => '2nd of February, 2001',
+                'date' => Carbon::create(2001, 2, 2),
             ],
-        ];
+        ]);
 
         $this->mock(BlogPosts::class)->shouldReceive('all')->once()->andReturn($posts);
 
@@ -42,6 +43,6 @@ class BlogIndexControllerTest extends TestCase
             ->assertSee(route('blog.show', 'first-test-post'))
             ->assertSee(route('blog.show', 'second-test-post'))
             ->assertSee('Test Author')
-            ->assertSee('2nd of February, 2001');
+            ->assertSee('February 2, 2001');
     }
 }

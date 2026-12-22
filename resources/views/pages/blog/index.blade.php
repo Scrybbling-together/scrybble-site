@@ -57,7 +57,7 @@
                             <div class="mt-auto">
                                 <div class="d-flex justify-content-between align-items-center text-muted small">
                                     <span>By {{ $post['author'] }}</span>
-                                    <span>{{ $post['date'] }}</span>
+                                    <span>{{ $post['date']->isoFormat('LL') }}</span>
                                 </div>
 
                                 <div class="mt-2">
