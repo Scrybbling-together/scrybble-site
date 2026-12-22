@@ -5,6 +5,7 @@ namespace App\Http\Controllers\SelfHost;
 use App\Enums\OAuthClientName;
 use App\Enums\SelfHostSetupState;
 use App\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Passport\Passport;
 
@@ -13,7 +14,7 @@ use Laravel\Passport\Passport;
  */
 class SelfHostSetupController extends Controller
 {
-    public function __invoke()
+    public function __invoke(): View
     {
         $obsidianClient = Passport::clientModel()::query()
             ->where('name', OAuthClientName::ScrybbleDeviceFlow->value)
