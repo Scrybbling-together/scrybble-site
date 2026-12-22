@@ -3,10 +3,10 @@
 use App\Http\Controllers\Blog\BlogIndexController;
 use App\Http\Controllers\Blog\BlogShowController;
 use App\Http\Controllers\ConnectedGumroadLicenseController;
-use App\Http\Controllers\CustomHostInformationController;
 use App\Http\Controllers\News\NewsIndexController;
 use App\Http\Controllers\News\NewsShowController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SelfHost\SelfHostSetupController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -41,7 +41,7 @@ Route::get('/blog/{slug}', BlogShowController::class)->name('blog.show');
  */
 Route::get('/privacy-policy', fn () => view('pages.legal.privacy-policy'));
 
-Route::middleware(['middleware' => 'deployment.self-hosted'])->get('/self-host-setup', [CustomHostInformationController::class, 'show'])->name('self-host-setup');
+Route::middleware(['middleware' => 'deployment.self-hosted'])->get('/self-host-setup', SelfHostSetupController::class)->name('self-host-setup');
 Route::middleware(['middleware' => 'auth:sanctum'])->get('/sanctum/user', function (Request $request) {
     return $request->user();
 });

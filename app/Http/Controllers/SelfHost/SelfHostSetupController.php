@@ -1,15 +1,16 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\SelfHost;
 
+use App\Http\Controllers\Controller;
 use Laravel\Passport\Passport;
 
 /**
  * Provides all the information required to self-host a Scrybble instance
  */
-class CustomHostInformationController extends Controller
+class SelfHostSetupController extends Controller
 {
-    public function show()
+    public function __invoke()
     {
         $obsidianClient = Passport::clientModel()::query()
             ->where('name', 'scrybble-device-flow')

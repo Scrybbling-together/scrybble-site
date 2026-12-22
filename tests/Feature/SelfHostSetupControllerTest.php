@@ -7,7 +7,7 @@ use Database\Factories\ClientFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class CustomHostInformationControllerTest extends TestCase
+class SelfHostSetupControllerTest extends TestCase
 {
     use RefreshDatabase;
 
