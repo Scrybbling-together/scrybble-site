@@ -18,7 +18,7 @@ class SelfHostSetupController extends Controller
     {
         $obsidianClient = Passport::clientModel()::query()
             ->where('name', OAuthClientName::ScrybbleDeviceFlow->value)
-            ->first(['secret', 'id']);
+            ->first(['id']);
 
         $state = match (true) {
             ! Gate::allows('admin') => SelfHostSetupState::NotAdmin,
