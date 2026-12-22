@@ -10,4 +10,11 @@ class BlogShowControllerTest extends TestCase
     {
         $this->get('/blog/does-not-exist')->assertNotFound();
     }
+
+    public function test_known_blog_post_renders()
+    {
+        $this->get('/blog/understanding-remarkable-coordinate-system')
+            ->assertOk()
+            ->assertViewIs('pages.blog.understanding-remarkable-coordinate-system');
+    }
 }
