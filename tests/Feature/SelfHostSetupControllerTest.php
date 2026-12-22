@@ -29,4 +29,15 @@ class SelfHostSetupControllerTest extends TestCase
             ->assertViewIs('selfHostInformation')
             ->assertSee($client->id);
     }
+
+    public function test_self_host_setup_tells_you_to_initialize_when_no_client_exists()
+    {
+        config(['scrybble.deployment_environment' => DeploymentEnvironment::SelfHosted->value]);
+
+        $this->get(route('self-host-setup'))
+            ->assertOk()
+            ->assertViewIs('selfHostInformation')
+            ->assertSee('not been initialized')
+            ->assertSee('TODO: Link to how-to documentation');
+    }
 }

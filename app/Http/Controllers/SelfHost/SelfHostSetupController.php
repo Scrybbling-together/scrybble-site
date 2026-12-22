@@ -17,8 +17,8 @@ class SelfHostSetupController extends Controller
             ->first(['secret', 'id']);
 
         return view('selfHostInformation', [
-            'secret' => $obsidianClient->secret,
-            'id' => $obsidianClient->id,
+            'secret' => $obsidianClient?->secret,
+            'id' => $obsidianClient?->id,
         ]);
     }
 }
