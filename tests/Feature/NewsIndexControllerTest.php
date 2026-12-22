@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\BlogCategory;
 use Database\Factories\CategoryFactory;
 use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Factories\Sequence;
@@ -15,7 +16,7 @@ class NewsIndexControllerTest extends TestCase
     public function test_news_index_lists_only_published_posts_in_the_news_category()
     {
         [$news, $other] = CategoryFactory::new()
-            ->sequence(['name' => 'News'], ['name' => 'Other'])
+            ->sequence(['name' => BlogCategory::News->value], ['name' => 'Other'])
             ->createMany(2);
 
         PostFactory::new()
@@ -34,7 +35,7 @@ class NewsIndexControllerTest extends TestCase
 
     public function test_news_index_shows_the_eight_newest_posts_newest_first()
     {
-        $news = CategoryFactory::new()->create(['name' => 'News']);
+        $news = CategoryFactory::new()->create(['name' => BlogCategory::News->value]);
 
         PostFactory::new()
             ->for($news, 'category')
