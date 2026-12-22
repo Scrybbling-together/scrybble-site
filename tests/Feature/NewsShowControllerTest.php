@@ -21,4 +21,18 @@ class NewsShowControllerTest extends TestCase
 
         $this->get('/news/draft-news')->assertNotFound();
     }
+
+    public function test_published_news_post_renders()
+    {
+        $post = PostFactory::new()->create([
+            'title' => 'Release notes',
+            'slug' => 'release-notes',
+        ]);
+
+        $this->get('/news/release-notes')
+            ->assertOk()
+            ->assertViewIs('pages.news.show')
+            ->assertViewHas('post', fn ($viewPost) => $viewPost->is($post))
+            ->assertSee('Release notes');
+    }
 }
