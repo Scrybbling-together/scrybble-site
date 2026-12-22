@@ -10,6 +10,6 @@ class BlogIndexController extends Controller
 {
     public function __invoke(BlogPosts $blogPosts): View
     {
-        return view('pages.blog.index', ['posts' => $blogPosts->all()]);
+        return view('pages.blog.index', ['posts' => $blogPosts->all()->sortByDesc('date')->values()]);
     }
 }

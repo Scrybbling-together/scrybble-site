@@ -22,7 +22,7 @@ class BlogIndexControllerTest extends TestCase
                 'title' => 'First test post',
                 'excerpt' => 'First test excerpt',
                 'author' => 'Test Author',
-                'date' => Carbon::create(2000, 1, 1),
+                'date' => Carbon::create(2001, 2, 2),
             ],
             [
                 'slug' => 'second-test-post',
@@ -30,7 +30,7 @@ class BlogIndexControllerTest extends TestCase
                 'title' => 'Second test post',
                 'excerpt' => 'Second test excerpt',
                 'author' => 'Other Author',
-                'date' => Carbon::create(2001, 2, 2),
+                'date' => Carbon::create(2000, 1, 1),
             ],
         ]);
 
@@ -44,5 +44,32 @@ class BlogIndexControllerTest extends TestCase
             ->assertSee(route('blog.show', 'second-test-post'))
             ->assertSee('Test Author')
             ->assertSee('February 2, 2001');
+    }
+
+    public function test_blog_index_lists_newest_posts_first()
+    {
+        $older = [
+            'slug' => 'older-post',
+            'label' => 'Label',
+            'title' => 'Older post',
+            'excerpt' => 'Older excerpt',
+            'author' => 'Author',
+            'date' => Carbon::create(2000, 1, 1),
+        ];
+        $newer = [
+            'slug' => 'newer-post',
+            'label' => 'Label',
+            'title' => 'Newer post',
+            'excerpt' => 'Newer excerpt',
+            'author' => 'Author',
+            'date' => Carbon::create(2001, 2, 2),
+        ];
+
+        $this->mock(BlogPosts::class)->shouldReceive('all')->once()->andReturn(collect([$older, $newer]));
+
+        $this->get('/blog')
+            ->assertOk()
+            ->assertViewHas('posts', collect([$newer, $older]))
+            ->assertSeeInOrder(['Newer post', 'Older post']);
     }
 }
