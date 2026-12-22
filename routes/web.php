@@ -41,7 +41,7 @@ Route::get('/blog/{slug}', BlogShowController::class)->name('blog.show');
  */
 Route::get('/privacy-policy', fn () => view('pages.legal.privacy-policy'));
 
-Route::middleware(['middleware' => 'deployment.self-hosted'])->get('/self-host-setup', [CustomHostInformationController::class, 'show']);
+Route::middleware(['middleware' => 'deployment.self-hosted'])->get('/self-host-setup', [CustomHostInformationController::class, 'show'])->name('self-host-setup');
 Route::middleware(['middleware' => 'auth:sanctum'])->get('/sanctum/user', function (Request $request) {
     return $request->user();
 });
