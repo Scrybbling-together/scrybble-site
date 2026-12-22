@@ -41,7 +41,7 @@ class SelfHostSetupControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('selfHostInformation')
             ->assertSee('not been initialized')
-            ->assertSee('TODO: Link to how-to documentation');
+            ->assertSee('TODO: Link to the initialization section of the how-to documentation');
     }
 
     public function test_self_host_setup_hides_the_client_from_guests()

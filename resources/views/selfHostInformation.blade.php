@@ -36,7 +36,7 @@
     @case(\App\Enums\SelfHostSetupState::NotInitialized)
 <p>This Scrybble instance has not been initialized yet.</p>
 
-<p>TODO: Link to how-to documentation</p>
+<p>TODO: Link to the initialization section of the how-to documentation</p>
         @break
     @case(\App\Enums\SelfHostSetupState::Ready)
 <p>Copy and paste the following two fields into Obsidian -> settings -> Scrybble -> self hosted</p>
