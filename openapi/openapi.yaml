@@ -2,6 +2,8 @@ openapi: 3.0.3
 info:
   title: Scrybble API
   version: 0.1.0
+security:
+  - bearerAuth: []
 paths:
   /api/sync/delta:
     get:
@@ -40,3 +42,8 @@ paths:
                   message:
                     type: string
                     description: Why the request was rejected.
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
