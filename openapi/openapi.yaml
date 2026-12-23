@@ -139,6 +139,92 @@ paths:
                   message:
                     type: string
                     description: Why the request was rejected.
+  /api/sync/file:
+    post:
+      operationId: sync.request
+      summary: Request a file to be synced
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  deprecated: true
+                  description: Path of the file on the reMarkable. Deprecated; send `rmFileId` and `name` instead.
+                rmFileId:
+                  type: string
+                  description: The reMarkable's identifier of the file. Takes precedence over `file` when both are sent.
+                name:
+                  type: string
+                  description: Filename of the file to sync. Required with `rmFileId`.
+              anyOf:
+                - required: [file]
+                - required: [rmFileId, name]
+      responses:
+        '200':
+          description: The sync was started. Its status can be polled with `sync.status`.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [sync_id, filename]
+                properties:
+                  sync_id:
+                    type: integer
+                    description: The sync's primary key. Pass it as `sync_id` to `sync.status`.
+                  filename:
+                    type: string
+                    description: Filename the sync was started with.
+        '401':
+          description: No valid access token was provided
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [message]
+                properties:
+                  message:
+                    type: string
+                    description: Why the request was rejected.
+        '422':
+          description: The request body is invalid
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, errors]
+                properties:
+                  message:
+                    type: string
+                    description: The first validation error.
+                  errors:
+                    type: object
+                    description: Validation errors by field name.
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+        '429':
+          description: Rate limit of 180 requests per minute exceeded
+          headers:
+            Retry-After:
+              description: Seconds until the client may retry.
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message:
+                    type: string
+                    description: Why the request was rejected.
 components:
   securitySchemes:
     bearerAuth:
