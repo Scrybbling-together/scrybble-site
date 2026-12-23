@@ -15,7 +15,7 @@ class SyncDeltaTest extends TestCase
 
     public function test_sync_delta_requires_authentication()
     {
-        $this->getJson('/api/sync/delta')->assertUnauthorized();
+        $this->getJson(route('sync.delta'))->assertUnauthorized();
     }
 
     public function test_sync_delta_excludes_files_missing_from_filesystem()
@@ -49,7 +49,7 @@ class SyncDeltaTest extends TestCase
 
         $this->actingAs($user, 'api');
 
-        $response = $this->getJson('/api/sync/delta');
+        $response = $this->getJson(route('sync.delta'));
         $response->assertStatus(200);
         $responseData = $response->json();
 
@@ -77,10 +77,32 @@ class SyncDeltaTest extends TestCase
         $this->app->instance(DownloadService::class, $downloadService);
 
         $this->actingAs($user, 'api')
-            ->getJson('/api/sync/delta')
+            ->getJson(route('sync.delta'))
             ->assertOk()
             ->assertJsonCount(1)
             ->assertJsonPath('0.id', $ownSync->id)
             ->assertJsonMissing(['id' => $otherSync->id]);
+    }
+
+    public function test_sync_delta_only_returns_completed_syncs()
+    {
+        $user = User::factory()->create();
+
+        $completedSync = Sync::factory()->completed()->for($user)->create(['sync_id' => 'completed-sync']);
+        $runningSync = Sync::factory()->for($user)->create(['sync_id' => 'running-sync']);
+
+        $downloadService = $this->createMock(DownloadService::class);
+        $downloadService->expects($this->once())
+            ->method('prepareProcessedRemarksZipUrl')
+            ->with($user->id, 'completed-sync')
+            ->willReturn('https://example.com/completed-file-url');
+        $this->app->instance(DownloadService::class, $downloadService);
+
+        $this->actingAs($user, 'api')
+            ->getJson(route('sync.delta'))
+            ->assertOk()
+            ->assertJsonCount(1)
+            ->assertJsonPath('0.id', $completedSync->id)
+            ->assertJsonMissing(['id' => $runningSync->id]);
     }
 }
