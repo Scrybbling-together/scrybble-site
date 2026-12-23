@@ -11,7 +11,7 @@ use Spectator\Spectator;
 use Tests\Support\FakesGumroadApi;
 use Tests\TestCase;
 
-class ConnectedGumroadLicenseControllerTest extends TestCase
+class GumroadLicenseConnectControllerTest extends TestCase
 {
     use FakesGumroadApi;
     use RefreshDatabase;

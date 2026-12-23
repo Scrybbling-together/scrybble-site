@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\ConnectedGumroadLicenseController;
 use App\Http\Controllers\DebugBundleController;
 use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\Gumroad\GumroadLicenseConnectController;
 use App\Http\Controllers\OnboardingStateController;
 use App\Http\Controllers\ReMarkable\ReMarkableDisconnectController;
 use App\Http\Controllers\ReMarkable\ReMarkableOneTimeCodeController;
@@ -53,7 +53,7 @@ Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static fu
     Route::post('sync/RMFileTree', [RMFiletreeController::class, 'index']);
     Route::post('sync/search', [RMFiletreeController::class, 'search']);
 
-    Route::post('sync/gumroadLicense', [ConnectedGumroadLicenseController::class, 'store'])->name('gumroad.license.connect');
+    Route::post('sync/gumroadLicense', GumroadLicenseConnectController::class)->name('gumroad.license.connect');
     Route::post('sync/onetimecode', ReMarkableOneTimeCodeController::class)->name('remarkable.one-time-code');
     Route::delete('sync/remarkable-connection', ReMarkableDisconnectController::class)->name('remarkable.disconnect');
 

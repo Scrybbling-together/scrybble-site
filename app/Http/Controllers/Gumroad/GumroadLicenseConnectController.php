@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Gumroad;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreConnectedGumroadLicenseRequest;
 use App\Models\User;
 use App\Services\GumroadApi;
@@ -10,9 +11,9 @@ use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Support\Facades\Auth;
 use JsonException;
 
-class ConnectedGumroadLicenseController extends Controller
+class GumroadLicenseConnectController extends Controller
 {
-    public function store(StoreConnectedGumroadLicenseRequest $request, OnboardingStateService $onboarding_state_service, GumroadApi $gumroadApi)
+    public function __invoke(StoreConnectedGumroadLicenseRequest $request, OnboardingStateService $onboarding_state_service, GumroadApi $gumroadApi)
     {
         /** @var User $user */
         $user = Auth::user();
