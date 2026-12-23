@@ -165,7 +165,7 @@ paths:
                 - required: [rmFileId, name]
       responses:
         '200':
-          description: The sync was started. Its status can be polled with `sync.status`.
+          description: The sync was queued. Its status can be polled with `sync.status`.
           content:
             application/json:
               schema:

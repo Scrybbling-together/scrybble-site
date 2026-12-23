@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Sync;
 
 use App\DataClasses\SyncContext;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\SyncFileRequest;
 use App\Jobs\DownloadRemarkableFileJob;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
-class FileController extends Controller
+class SyncRequestController extends Controller
 {
     /**
      * Request a file to be synced.
@@ -22,7 +23,7 @@ class FileController extends Controller
      *
      * When both are provided, rmFileId takes precedence.
      */
-    public function show(SyncFileRequest $request): JsonResponse
+    public function __invoke(SyncFileRequest $request): JsonResponse
     {
         $user = Auth::user();
 

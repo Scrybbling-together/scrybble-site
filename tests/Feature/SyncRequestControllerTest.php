@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Queue;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
-class FileControllerTest extends TestCase
+class SyncRequestControllerTest extends TestCase
 {
     use RefreshDatabase;
 

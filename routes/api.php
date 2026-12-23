@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Http\Controllers\ConnectedGumroadLicenseController;
 use App\Http\Controllers\DebugBundleController;
 use App\Http\Controllers\DownloadController;
-use App\Http\Controllers\FileController;
 use App\Http\Controllers\InspectSyncController;
 use App\Http\Controllers\OnboardingStateController;
 use App\Http\Controllers\OnetimecodeController;
@@ -13,6 +12,7 @@ use App\Http\Controllers\ReMarkableDocumentFeedbackController;
 use App\Http\Controllers\ResetReMarkableConnectionController;
 use App\Http\Controllers\RMFiletreeController;
 use App\Http\Controllers\Sync\SyncDeltaController;
+use App\Http\Controllers\Sync\SyncRequestController;
 use App\Http\Controllers\Sync\SyncStatusController;
 use App\Http\Controllers\SyncUserController;
 use Illuminate\Http\Request;
@@ -44,7 +44,7 @@ Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static fu
         ->where('path', '.*')
         ->name('prmdownload');
 
-    Route::post('sync/file', [FileController::class, 'show'])->name('sync.request');
+    Route::post('sync/file', SyncRequestController::class)->name('sync.request');
     Route::post('sync/status', SyncStatusController::class)->name('sync.status');
 
     Route::post('sync/remarkable-document-share', [ReMarkableDocumentFeedbackController::class, 'store']);
