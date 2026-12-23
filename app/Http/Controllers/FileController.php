@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\DataClasses\SyncContext;
+use App\Http\Requests\SyncFileRequest;
 use App\Jobs\DownloadRemarkableFileJob;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
@@ -22,29 +22,15 @@ class FileController extends Controller
      *
      * When both are provided, rmFileId takes precedence.
      */
-    public function show(Request $request): JsonResponse
+    public function show(SyncFileRequest $request): JsonResponse
     {
         $user = Auth::user();
 
-        $validated = $request->validate([
-            'file' => 'nullable|string',
-            'rmFileId' => 'nullable|string',
-            'name' => 'nullable|string|required_with:rmFileId',
-        ]);
+        $validated = $request->validated();
 
         $rmFileId = $validated['rmFileId'] ?? null;
         $name = $validated['name'] ?? null;
         $file = $validated['file'] ?? null;
-
-        // Require either file OR (rmFileId + name)
-        if (! $rmFileId && ! $file) {
-            return response()->json([
-                'message' => 'Either file or rmFileId with name is required.',
-                'errors' => [
-                    'file' => ['Either file or rmFileId with name is required.'],
-                ],
-            ], 422);
-        }
 
         // Prefer rmFileId if both are provided
         if ($rmFileId) {

@@ -6,6 +6,7 @@ use App\Jobs\DownloadRemarkableFileJob;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 class FileControllerTest extends TestCase
@@ -86,9 +87,12 @@ class FileControllerTest extends TestCase
     {
         $this->actingAs($this->user, 'api');
 
-        $response = $this->postJson('/api/sync/file', []);
-
-        $response->assertStatus(422);
+        $this->postJson('/api/sync/file', [])
+            ->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertExactJson([
+                'message' => 'Either file or rmFileId with name is required.',
+                'errors' => ['file' => ['Either file or rmFileId with name is required.']],
+            ]);
     }
 
     public function test_request_sync_rm_file_id_requires_name()
@@ -99,7 +103,7 @@ class FileControllerTest extends TestCase
             'rmFileId' => 'abc123-def456-789',
         ]);
 
-        $response->assertStatus(422);
+        $response->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
     public function test_request_sync_prefers_rm_file_id_over_file_when_both_provided()
@@ -133,8 +137,11 @@ class FileControllerTest extends TestCase
             'file' => 123,
         ]);
 
-        $response->assertStatus(422);
-        $response->assertJsonValidationErrors(['file']);
+        $response->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY);
+        $response->assertExactJson([
+            'message' => 'The file must be a string.',
+            'errors' => ['file' => ['The file must be a string.']],
+        ]);
     }
 
     public function test_request_sync_validates_rm_file_id_is_string()
@@ -146,7 +153,7 @@ class FileControllerTest extends TestCase
             'name' => 'Test',
         ]);
 
-        $response->assertStatus(422);
+        $response->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY);
         $response->assertJsonValidationErrors(['rmFileId']);
     }
 
@@ -159,7 +166,7 @@ class FileControllerTest extends TestCase
             'name' => 123,
         ]);
 
-        $response->assertStatus(422);
+        $response->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY);
         $response->assertJsonValidationErrors(['name']);
     }
 }
