@@ -9,3 +9,21 @@ paths:
       responses:
         '200':
           description: The user's completed syncs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, filename, download_url]
+                  properties:
+                    id:
+                      type: integer
+                      description: The sync's primary key.
+                    filename:
+                      type: string
+                      description: Path of the synced file on the reMarkable.
+                    download_url:
+                      type: string
+                      format: uri
+                      description: Signed link to download a zip of a reMarkable document processed by remarks. Expires after 5 minutes.
