@@ -26,20 +26,11 @@ class FileController extends Controller
     {
         $user = Auth::user();
 
-        $validated = $request->validated();
-
-        $rmFileId = $validated['rmFileId'] ?? null;
-        $name = $validated['name'] ?? null;
-        $file = $validated['file'] ?? null;
-
         // Prefer rmFileId if both are provided
-        if ($rmFileId) {
-            $input_filename = $name;
-            $rm_file_id = $rmFileId;
-        } else {
-            $input_filename = $file;
-            $rm_file_id = null;
-        }
+        $rm_file_id = $request->validated('rmFileId');
+        $input_filename = $rm_file_id === null
+            ? $request->validated('file')
+            : $request->validated('name');
 
         $sync_context = new SyncContext($input_filename, $user, $rm_file_id);
         Log::info("user=`$user` requested file file=`$input_filename` rmFileId=`$rm_file_id`; Dispatching `DownloadRemarkableFileJob`");
