@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Sync;
 
+use App\Http\Controllers\Controller;
 use App\Models\Sync;
 use App\Services\DownloadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-class SyncController extends Controller
+class SyncStatusController extends Controller
 {
-    public function show(Request $request, DownloadService $downloadService)
+    public function __invoke(Request $request, DownloadService $downloadService)
     {
         $user = Auth::user();
 
