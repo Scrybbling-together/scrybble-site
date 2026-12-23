@@ -5,17 +5,16 @@ namespace Tests\Feature;
 use App\Enums\OnboardingState;
 use App\Models\GumroadLicense;
 use App\Models\User;
-use App\Services\GumroadApi;
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\Request;
-use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
+use Tests\Support\FakesGumroadApi;
 use Tests\TestCase;
-use Throwable;
 
 class ConnectedGumroadLicenseControllerTest extends TestCase
 {
+    use FakesGumroadApi;
     use RefreshDatabase;
 
     public function test_gumroad_license_requires_authentication()
@@ -78,15 +77,5 @@ class ConnectedGumroadLicenseControllerTest extends TestCase
             ->assertExactJson(['error' => 'Gumroad did not accept the license']);
 
         $this->assertFalse($user->gumroadLicense()->exists());
-    }
-
-    private function gumroadApiRepliesWith(array|string|Throwable $reply): void
-    {
-        $api = $this->createMock(GumroadApi::class);
-        $stub = $api->method('verifyLicense');
-        $reply instanceof Throwable
-            ? $stub->willThrowException($reply)
-            : $stub->willReturn(new Response(200, [], is_array($reply) ? json_encode($reply) : $reply));
-        $this->app->instance(GumroadApi::class, $api);
     }
 }
