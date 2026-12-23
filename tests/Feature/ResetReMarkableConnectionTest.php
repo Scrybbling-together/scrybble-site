@@ -49,7 +49,7 @@ class ResetReMarkableConnectionTest extends TestCase
         $this->assertEquals('ready', $response->json());
 
         // Perform the reset
-        $response = $this->deleteJson('/api/sync/remarkable-connection');
+        $response = $this->deleteJson(route('remarkable.disconnect'));
         $response->assertStatus(200);
         $response->assertJson(['success' => true]);
 
@@ -95,7 +95,7 @@ class ResetReMarkableConnectionTest extends TestCase
 
         // Reset user1's connection
         $this->actingAs($user1, 'api');
-        $response = $this->deleteJson('/api/sync/remarkable-connection');
+        $response = $this->deleteJson(route('remarkable.disconnect'));
         $response->assertStatus(200);
 
         // User1's data should be cleared
@@ -109,7 +109,7 @@ class ResetReMarkableConnectionTest extends TestCase
 
     public function test_reset_remarkable_connection_requires_authentication()
     {
-        $response = $this->deleteJson('/api/sync/remarkable-connection');
+        $response = $this->deleteJson(route('remarkable.disconnect'));
         $response->assertStatus(401);
     }
 }
