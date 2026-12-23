@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Helpers\UserStorage;
 use App\Models\Sync;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -31,6 +32,24 @@ class SyncFactory extends Factory
             'completed' => false,
             'sync_id' => null,
         ];
+    }
+
+    /**
+     * The processed zip exists in the user's storage.
+     */
+    public function withOutput(): static
+    {
+        return $this
+            ->state(fn (array $attributes) => ['sync_id' => $attributes['sync_id'] ?? $this->faker->uuid()])
+            ->afterCreating(fn (Sync $sync) => UserStorage::get($sync->user)->put("processed/{$sync->sync_id}.zip", 'zip'));
+    }
+
+    /**
+     * Completed, and the zip still exists: what `sync/delta` lists.
+     */
+    public function downloadable(): static
+    {
+        return $this->completed()->withOutput();
     }
 
     /**

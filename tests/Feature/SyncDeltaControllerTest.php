@@ -2,11 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Helpers\UserStorage;
 use App\Models\Sync;
 use App\Models\User;
-use App\Services\DownloadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Symfony\Component\HttpKernel\Exception\GoneHttpException;
 use Tests\TestCase;
 
 class SyncDeltaControllerTest extends TestCase
@@ -22,30 +21,12 @@ class SyncDeltaControllerTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $existingSync = Sync::factory()->completed()->create([
-            'user_id' => $user->id,
+        $existingSync = Sync::factory()->downloadable()->for($user)->create([
             'filename' => '/test/existing_file.pdf',
-            'sync_id' => 'existing-sync-123',
         ]);
-
-        Sync::factory()->completed()->create([
-            'user_id' => $user->id,
+        Sync::factory()->completed()->for($user)->create([
             'filename' => '/test/missing_file.pdf',
-            'sync_id' => 'missing-sync-456',
         ]);
-
-        $downloadService = $this->createMock(DownloadService::class);
-        $downloadService->expects($this->exactly(2))
-            ->method('prepareProcessedRemarksZipUrl')
-            ->willReturnCallback(function ($user_id, $sync_id) {
-                if ($sync_id === 'existing-sync-123') {
-                    return 'https://example.com/existing-file-url';
-                } else {
-                    throw new GoneHttpException("File with sync id {$sync_id} has been deleted");
-                }
-            });
-
-        $this->app->instance(DownloadService::class, $downloadService);
 
         $this->actingAs($user, 'api');
 
@@ -88,15 +69,8 @@ class SyncDeltaControllerTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $completedSync = Sync::factory()->completed()->for($user)->create(['sync_id' => 'completed-sync']);
-        $runningSync = Sync::factory()->for($user)->create(['sync_id' => 'running-sync']);
-
-        $downloadService = $this->createMock(DownloadService::class);
-        $downloadService->expects($this->once())
-            ->method('prepareProcessedRemarksZipUrl')
-            ->with($user->id, 'completed-sync')
-            ->willReturn('https://example.com/completed-file-url');
-        $this->app->instance(DownloadService::class, $downloadService);
+        $completedSync = Sync::factory()->downloadable()->for($user)->create();
+        $runningSync = Sync::factory()->withOutput()->for($user)->create();
 
         $this->actingAs($user, 'api')
             ->getJson(route('sync.delta'))
