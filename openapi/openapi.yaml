@@ -59,6 +59,86 @@ paths:
                   message:
                     type: string
                     description: Why the request was rejected.
+  /api/sync/status:
+    post:
+      operationId: sync.status
+      summary: Get the status of one sync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sync_id]
+              properties:
+                sync_id:
+                  type: integer
+                  description: The sync's primary key, as returned in `id` by `sync.delta`.
+      responses:
+        '200':
+          description: The sync's status. A download link is included once the sync has completed.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [id, filename, completed, error]
+                properties:
+                  id:
+                    type: integer
+                    description: The sync's primary key.
+                  filename:
+                    type: string
+                    description: Path of the synced file on the reMarkable.
+                  completed:
+                    type: boolean
+                    description: Whether processing has finished.
+                  error:
+                    type: boolean
+                    description: Whether the sync failed, or has run for over 10 minutes without finishing.
+                  download_url:
+                    type: string
+                    format: uri
+                    description: Signed link to download a zip of a reMarkable document processed by remarks. Expires after 5 minutes. Only present when `completed` is true.
+        '401':
+          description: No valid access token was provided
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [message]
+                properties:
+                  message:
+                    type: string
+                    description: Why the request was rejected.
+        '429':
+          description: Rate limit of 180 requests per minute exceeded
+          headers:
+            Retry-After:
+              description: Seconds until the client may retry.
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message:
+                    type: string
+                    description: Why the request was rejected.
+        '410':
+          description: The sync completed, but its processed file has been deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message:
+                    type: string
+                    description: Why the request was rejected.
 components:
   securitySchemes:
     bearerAuth:
