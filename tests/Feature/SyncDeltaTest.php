@@ -13,6 +13,11 @@ class SyncDeltaTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_sync_delta_requires_authentication()
+    {
+        $this->getJson('/api/sync/delta')->assertUnauthorized();
+    }
+
     public function test_sync_delta_excludes_files_missing_from_filesystem()
     {
         $user = User::factory()->create();
