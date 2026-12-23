@@ -6,10 +6,13 @@ use App\Enums\OnboardingState;
 use App\Models\GumroadLicense;
 use App\Models\User;
 use App\Services\GumroadApi;
+use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 use Tests\TestCase;
+use Throwable;
 
 class ConnectedGumroadLicenseControllerTest extends TestCase
 {
@@ -23,7 +26,7 @@ class ConnectedGumroadLicenseControllerTest extends TestCase
     public function test_gumroad_license_connects_a_valid_license_and_returns_the_new_state()
     {
         $user = User::factory()->create();
-        $this->gumroadReplies(['success' => true]);
+        $this->gumroadApiRepliesWith(['success' => true]);
 
         $this->actingAs($user, 'api')
             ->postJson(route('gumroad.license'), ['license' => 'abc'])
@@ -36,7 +39,7 @@ class ConnectedGumroadLicenseControllerTest extends TestCase
     public function test_gumroad_license_rejects_a_second_license_when_one_is_already_connected()
     {
         $user = User::factory()->has(GumroadLicense::factory()->valid())->create();
-        $this->gumroadReplies(['success' => true]);
+        $this->gumroadApiRepliesWith(['success' => true]);
 
         $this->actingAs($user, 'api')
             ->postJson(route('gumroad.license'), ['license' => 'abc'])
@@ -44,10 +47,46 @@ class ConnectedGumroadLicenseControllerTest extends TestCase
             ->assertExactJson(['error' => 'A license is already connected']);
     }
 
-    private function gumroadReplies(array $body): void
+    public function test_gumroad_license_rejects_a_license_gumroad_does_not_know()
+    {
+        $this->gumroadApiRepliesWith(new RequestException('Not found', new Request('POST', 'licenses/verify')));
+
+        $this->actingAs(User::factory()->create(), 'api')
+            ->postJson(route('gumroad.license'), ['license' => 'abc'])
+            ->assertStatus(HttpResponse::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertExactJson(['error' => 'License "abc" not found, did you fill it in correctly?']);
+    }
+
+    public function test_gumroad_license_reports_a_gumroad_api_error_when_the_reply_is_not_json()
+    {
+        $this->gumroadApiRepliesWith('not json');
+
+        $this->actingAs(User::factory()->create(), 'api')
+            ->postJson(route('gumroad.license'), ['license' => 'abc'])
+            ->assertStatus(HttpResponse::HTTP_SERVICE_UNAVAILABLE)
+            ->assertExactJson(['error' => 'Gumroad API error']);
+    }
+
+    public function test_gumroad_license_returns_an_empty_reply_when_gumroad_reports_failure()
+    {
+        $user = User::factory()->create();
+        $this->gumroadApiRepliesWith(['success' => false]);
+
+        $this->actingAs($user, 'api')
+            ->postJson(route('gumroad.license'), ['license' => 'abc'])
+            ->assertOk()
+            ->assertExactJson([]);
+
+        $this->assertFalse($user->gumroadLicense()->exists());
+    }
+
+    private function gumroadApiRepliesWith(array|string|Throwable $reply): void
     {
         $api = $this->createMock(GumroadApi::class);
-        $api->method('verifyLicense')->willReturn(new Response(200, [], json_encode($body)));
+        $stub = $api->method('verifyLicense');
+        $reply instanceof Throwable
+            ? $stub->willThrowException($reply)
+            : $stub->willReturn(new Response(200, [], is_array($reply) ? json_encode($reply) : $reply));
         $this->app->instance(GumroadApi::class, $api);
     }
 }
