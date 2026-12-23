@@ -45,7 +45,7 @@ Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static fu
         ->name('prmdownload');
 
     Route::post('sync/file', [FileController::class, 'show']);
-    Route::post('sync/status', [SyncController::class, 'show']);
+    Route::post('sync/status', [SyncController::class, 'show'])->name('sync.status');
 
     Route::post('sync/remarkable-document-share', [ReMarkableDocumentFeedbackController::class, 'store']);
 
