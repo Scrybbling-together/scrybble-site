@@ -1,0 +1,11 @@
+openapi: 3.0.3
+info:
+  title: Scrybble API
+  version: 0.1.0
+paths:
+  /api/sync/delta:
+    get:
+      summary: List the user's completed syncs with download URLs
+      responses:
+        '200':
+          description: The user's completed syncs
