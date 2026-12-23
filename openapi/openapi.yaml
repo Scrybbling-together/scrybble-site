@@ -7,10 +7,10 @@ security:
 paths:
   /api/sync/delta:
     get:
-      summary: List the user's completed syncs with download URLs
+      summary: List the user's downloadable syncs
       responses:
         '200':
-          description: The user's completed syncs
+          description: The user's syncs whose output can be downloaded now. Unfinished syncs and syncs with a deleted file are not listed.
           content:
             application/json:
               schema:
