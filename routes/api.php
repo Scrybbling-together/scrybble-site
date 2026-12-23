@@ -12,6 +12,7 @@ use App\Http\Controllers\OnetimecodeController;
 use App\Http\Controllers\ReMarkableDocumentFeedbackController;
 use App\Http\Controllers\ResetReMarkableConnectionController;
 use App\Http\Controllers\RMFiletreeController;
+use App\Http\Controllers\Sync\SyncDeltaController;
 use App\Http\Controllers\SyncController;
 use App\Http\Controllers\SyncUserController;
 use Illuminate\Http\Request;
@@ -48,7 +49,7 @@ Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static fu
 
     Route::post('sync/remarkable-document-share', [ReMarkableDocumentFeedbackController::class, 'store']);
 
-    Route::get('sync/delta', [SyncController::class, 'index'])->name('sync.delta');
+    Route::get('sync/delta', SyncDeltaController::class)->name('sync.delta');
     Route::get('sync/onboardingState', OnboardingStateController::class);
     Route::post('sync/RMFileTree', [RMFiletreeController::class, 'index']);
     Route::post('sync/search', [RMFiletreeController::class, 'search']);

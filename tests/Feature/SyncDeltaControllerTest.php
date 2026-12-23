@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpKernel\Exception\GoneHttpException;
 use Tests\TestCase;
 
-class SyncDeltaTest extends TestCase
+class SyncDeltaControllerTest extends TestCase
 {
     use RefreshDatabase;
 
