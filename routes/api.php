@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Http\Controllers\ConnectedGumroadLicenseController;
 use App\Http\Controllers\DebugBundleController;
 use App\Http\Controllers\DownloadController;
-use App\Http\Controllers\InspectSyncController;
 use App\Http\Controllers\OnboardingStateController;
 use App\Http\Controllers\OnetimecodeController;
 use App\Http\Controllers\ReMarkableDocumentFeedbackController;
@@ -53,7 +52,6 @@ Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static fu
     Route::get('sync/onboardingState', OnboardingStateController::class);
     Route::post('sync/RMFileTree', [RMFiletreeController::class, 'index']);
     Route::post('sync/search', [RMFiletreeController::class, 'search']);
-    Route::get('sync/inspect-sync', [InspectSyncController::class, 'index']);
 
     Route::post('sync/gumroadLicense', [ConnectedGumroadLicenseController::class, 'store']);
     Route::post('sync/onetimecode', [OnetimecodeController::class, 'create']);
