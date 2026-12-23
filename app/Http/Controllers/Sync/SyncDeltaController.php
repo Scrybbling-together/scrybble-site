@@ -20,10 +20,10 @@ class SyncDeltaController extends Controller
         $results =
             Sync::forUser($user)
                 ->whereIsCompleted()
-                ->get(['filename', 'sync_id', 'id'])
-                ->map(function (Sync $sync) use ($downloadService, $user) {
+                ->get(['filename', 'sync_id', 'id', 'user_id'])
+                ->map(function (Sync $sync) use ($downloadService) {
                     try {
-                        $url = $downloadService->prepareProcessedRemarksZipUrl($user->id, $sync->sync_id);
+                        $url = $downloadService->prepareProcessedRemarksZipUrl($sync->user_id, $sync->sync_id);
                     } catch (GoneHttpException) {
                         return null;
                     }

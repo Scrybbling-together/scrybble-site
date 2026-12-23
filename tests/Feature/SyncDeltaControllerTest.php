@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Helpers\UserStorage;
 use App\Models\Sync;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -47,15 +46,8 @@ class SyncDeltaControllerTest extends TestCase
     {
         [$user, $otherUser] = User::factory()->createMany(2);
 
-        $ownSync = Sync::factory()->completed()->for($user)->create(['sync_id' => 'own-sync']);
-        $otherSync = Sync::factory()->completed()->for($otherUser)->create(['sync_id' => 'other-sync']);
-
-        $downloadService = $this->createMock(DownloadService::class);
-        $downloadService->expects($this->once())
-            ->method('prepareProcessedRemarksZipUrl')
-            ->with($user->id, 'own-sync')
-            ->willReturn('https://example.com/own-file-url');
-        $this->app->instance(DownloadService::class, $downloadService);
+        $ownSync = Sync::factory()->downloadable()->for($user)->create();
+        $otherSync = Sync::factory()->downloadable()->for($otherUser)->create();
 
         $this->actingAs($user, 'api')
             ->getJson(route('sync.delta'))
