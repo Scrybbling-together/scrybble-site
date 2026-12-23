@@ -32,33 +32,9 @@ paths:
                       format: uri
                       description: Signed link to download a zip of a reMarkable document processed by remarks. Expires after 5 minutes.
         '401':
-          description: No valid access token was provided
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: false
-                required: [message]
-                properties:
-                  message:
-                    type: string
-                    description: Why the request was rejected.
+          $ref: '#/components/responses/Unauthenticated'
         '429':
-          description: Rate limit of 180 requests per minute exceeded
-          headers:
-            Retry-After:
-              description: Seconds until the client may retry.
-              schema:
-                type: integer
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [message]
-                properties:
-                  message:
-                    type: string
-                    description: Why the request was rejected.
+          $ref: '#/components/responses/RateLimitExceeded'
   /api/sync/status:
     post:
       operationId: sync.status
@@ -101,33 +77,9 @@ paths:
                     format: uri
                     description: Signed link to download a zip of a reMarkable document processed by remarks. Expires after 5 minutes. Only present when `completed` is true.
         '401':
-          description: No valid access token was provided
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: false
-                required: [message]
-                properties:
-                  message:
-                    type: string
-                    description: Why the request was rejected.
+          $ref: '#/components/responses/Unauthenticated'
         '429':
-          description: Rate limit of 180 requests per minute exceeded
-          headers:
-            Retry-After:
-              description: Seconds until the client may retry.
-              schema:
-                type: integer
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [message]
-                properties:
-                  message:
-                    type: string
-                    description: Why the request was rejected.
+          $ref: '#/components/responses/RateLimitExceeded'
         '410':
           description: The sync completed, but its processed file has been deleted
           content:
@@ -156,7 +108,7 @@ paths:
                   description: Path of the file on the reMarkable. Deprecated; send `rmFileId` and `name` instead.
                 rmFileId:
                   type: string
-                  description: The reMarkable's identifier of the file. Takes precedence over `file` when both are sent.
+                  description: reMarkable's identifier of the file. Takes precedence over `file` when both are sent.
                 name:
                   type: string
                   description: Filename of the file to sync. Required with `rmFileId`.
@@ -180,17 +132,7 @@ paths:
                     type: string
                     description: Filename the sync was started with.
         '401':
-          description: No valid access token was provided
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: false
-                required: [message]
-                properties:
-                  message:
-                    type: string
-                    description: Why the request was rejected.
+          $ref: '#/components/responses/Unauthenticated'
         '422':
           description: The request body is invalid
           content:
@@ -210,22 +152,78 @@ paths:
                       items:
                         type: string
         '429':
-          description: Rate limit of 180 requests per minute exceeded
-          headers:
-            Retry-After:
-              description: Seconds until the client may retry.
-              schema:
-                type: integer
+          $ref: '#/components/responses/RateLimitExceeded'
+  /api/sync/onetimecode:
+    post:
+      operationId: remarkable.connect
+      summary: Connect the user's reMarkable account with a one-time code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                  description: The one-time code that reMarkable shows when connecting a new device.
+      responses:
+        '200':
+          description: reMarkable accepted the code. The response says what the user should do next.
           content:
             application/json:
               schema:
                 type: object
-                required: [message]
+                additionalProperties: false
+                required: [newState]
                 properties:
-                  message:
-                    type: string
-                    description: Why the request was rejected.
+                  newState:
+                    $ref: '#/components/schemas/OnboardingState'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
 components:
+  responses:
+    Unauthenticated:
+      description: No valid access token was provided
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [message]
+            properties:
+              message:
+                type: integer
+                description: Why the request was rejected.
+    RateLimitExceeded:
+      description: Rate limit of 180 requests per minute exceeded
+      headers:
+        Retry-After:
+          description: Seconds until the client may retry.
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [message]
+            properties:
+              message:
+                type: string
+                description: Why the request was rejected.
+  schemas:
+    OnboardingState:
+      type: string
+      description: How far the user is through setting up their account.
+      enum:
+        - unauthenticated
+        - setup-gumroad
+        - setup-one-time-code
+        - setup-one-time-code-again
+        - ready
   securitySchemes:
     bearerAuth:
       type: http
