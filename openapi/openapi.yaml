@@ -167,7 +167,19 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '422':
-          $ref: '#/components/responses/ValidationFailed'
+          description: The code is invalid, or reMarkable rejected it
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ValidationErrors'
+                  - type: object
+                    additionalProperties: false
+                    required: [error]
+                    properties:
+                      error:
+                        type: string
+                        description: Why reMarkable rejected the code.
         '429':
           $ref: '#/components/responses/RateLimitExceeded'
 components:
@@ -177,19 +189,7 @@ components:
       content:
         application/json:
           schema:
-            type: object
-            required: [message, errors]
-            properties:
-              message:
-                type: string
-                description: The first validation error.
-              errors:
-                type: object
-                description: Validation errors by field name.
-                additionalProperties:
-                  type: array
-                  items:
-                    type: string
+            $ref: '#/components/schemas/ValidationErrors'
     Unauthenticated:
       description: No valid access token was provided
       content:
@@ -219,6 +219,20 @@ components:
                 type: string
                 description: Why the request was rejected.
   schemas:
+    ValidationErrors:
+      type: object
+      required: [message, errors]
+      properties:
+        message:
+          type: string
+          description: The first validation error.
+        errors:
+          type: object
+          description: Validation errors by field name.
+          additionalProperties:
+            type: array
+            items:
+              type: string
     OnboardingState:
       type: string
       description: How far the user is through setting up their account.
