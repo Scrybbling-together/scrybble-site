@@ -205,6 +205,17 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '429':
           $ref: '#/components/responses/RateLimitExceeded'
+  /api/sync/gumroadLicense:
+    post:
+      operationId: gumroad.license
+      summary: Connect a Gumroad license to the user's account
+      responses:
+        '200':
+          description: Gumroad accepted the license, the license is connected to your user.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
 components:
   responses:
     ValidationFailed:

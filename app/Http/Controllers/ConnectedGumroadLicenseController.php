@@ -46,6 +46,7 @@ class ConnectedGumroadLicenseController extends Controller
             return response()->json(['newState' => $onboarding_state_service->getState()]);
         }
 
-        return response()->json();
+        return response()
+            ->json(['error' => 'Gumroad did not accept the license'], 422);
     }
 }

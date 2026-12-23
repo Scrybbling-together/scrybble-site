@@ -67,15 +67,15 @@ class ConnectedGumroadLicenseControllerTest extends TestCase
             ->assertExactJson(['error' => 'Gumroad API error']);
     }
 
-    public function test_gumroad_license_returns_an_empty_reply_when_gumroad_reports_failure()
+    public function test_gumroad_license_rejects_a_license_gumroad_does_not_accept()
     {
         $user = User::factory()->create();
         $this->gumroadApiRepliesWith(['success' => false]);
 
         $this->actingAs($user, 'api')
             ->postJson(route('gumroad.license'), ['license' => 'abc'])
-            ->assertOk()
-            ->assertExactJson([]);
+            ->assertStatus(HttpResponse::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertExactJson(['error' => 'Gumroad did not accept the license']);
 
         $this->assertFalse($user->gumroadLicense()->exists());
     }
