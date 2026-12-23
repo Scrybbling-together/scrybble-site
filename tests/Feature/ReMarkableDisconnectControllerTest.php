@@ -13,7 +13,7 @@ class ReMarkableDisconnectControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_reset_remarkable_connection_clears_auth_and_sync_history()
+    public function test_remarkable_disconnect_clears_auth_and_sync_history()
     {
         Storage::fake('efs');
 
@@ -69,7 +69,7 @@ class ReMarkableDisconnectControllerTest extends TestCase
         $this->assertDatabaseMissing('sync_logs', ['sync_id' => $sync->id]);
     }
 
-    public function test_reset_remarkable_connection_only_affects_current_user()
+    public function test_remarkable_disconnect_only_affects_current_user()
     {
         Storage::fake('efs');
 
@@ -107,7 +107,7 @@ class ReMarkableDisconnectControllerTest extends TestCase
         $this->assertDatabaseHas('sync', ['user_id' => $user2->id]);
     }
 
-    public function test_reset_remarkable_connection_requires_authentication()
+    public function test_remarkable_disconnect_requires_authentication()
     {
         $response = $this->deleteJson(route('remarkable.disconnect'));
         $response->assertStatus(401);
