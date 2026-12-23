@@ -23,7 +23,7 @@ class FileControllerTest extends TestCase
 
     public function test_request_sync_requires_authentication()
     {
-        $response = $this->postJson('/api/sync/file', [
+        $response = $this->postJson(route('sync.request'), [
             'file' => '/Test Document',
         ]);
 
@@ -36,7 +36,7 @@ class FileControllerTest extends TestCase
 
         $this->actingAs($this->user, 'api');
 
-        $response = $this->postJson('/api/sync/file', [
+        $response = $this->postJson(route('sync.request'), [
             'file' => '/Books/My Document',
         ]);
 
@@ -62,7 +62,7 @@ class FileControllerTest extends TestCase
 
         $this->actingAs($this->user, 'api');
 
-        $response = $this->postJson('/api/sync/file', [
+        $response = $this->postJson(route('sync.request'), [
             'rmFileId' => 'abc123-def456-789',
             'name' => 'My Document',
         ]);
@@ -87,7 +87,7 @@ class FileControllerTest extends TestCase
     {
         $this->actingAs($this->user, 'api');
 
-        $this->postJson('/api/sync/file', [])
+        $this->postJson(route('sync.request'), [])
             ->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
             ->assertExactJson([
                 'message' => 'Either file or rmFileId with name is required.',
@@ -99,7 +99,7 @@ class FileControllerTest extends TestCase
     {
         $this->actingAs($this->user, 'api');
 
-        $response = $this->postJson('/api/sync/file', [
+        $response = $this->postJson(route('sync.request'), [
             'rmFileId' => 'abc123-def456-789',
         ]);
 
@@ -113,7 +113,7 @@ class FileControllerTest extends TestCase
         $this->actingAs($this->user, 'api');
 
         // When both are provided, rmFileId + name should be used
-        $response = $this->postJson('/api/sync/file', [
+        $response = $this->postJson(route('sync.request'), [
             'file' => '/Some/Path',
             'rmFileId' => 'abc123-def456-789',
             'name' => 'My Document',
@@ -133,7 +133,7 @@ class FileControllerTest extends TestCase
     {
         $this->actingAs($this->user, 'api');
 
-        $response = $this->postJson('/api/sync/file', [
+        $response = $this->postJson(route('sync.request'), [
             'file' => 123,
         ]);
 
@@ -148,7 +148,7 @@ class FileControllerTest extends TestCase
     {
         $this->actingAs($this->user, 'api');
 
-        $response = $this->postJson('/api/sync/file', [
+        $response = $this->postJson(route('sync.request'), [
             'rmFileId' => 123,
             'name' => 'Test',
         ]);
@@ -161,7 +161,7 @@ class FileControllerTest extends TestCase
     {
         $this->actingAs($this->user, 'api');
 
-        $response = $this->postJson('/api/sync/file', [
+        $response = $this->postJson(route('sync.request'), [
             'rmFileId' => 'abc123',
             'name' => 123,
         ]);
