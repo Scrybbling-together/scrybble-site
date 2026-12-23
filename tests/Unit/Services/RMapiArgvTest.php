@@ -19,6 +19,7 @@ use App\Services\RMapiProcessOutput;
 use App\Services\RMapiProcessRunner;
 use Eloquent\Pathogen\Exception\NonAbsolutePathException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
@@ -242,6 +243,26 @@ final class RMapiArgvTest extends TestCase
 
         $this->expectException(RMApiInvalidCodeException::class);
         $this->makeRMapi($runner)->authenticate('bad-code');
+    }
+
+    public function test_authenticate_throws_rm_api_invalid_code_exception_when_output_asks_for_the_one_time_code_again(): void
+    {
+        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner->method('run')
+            ->willReturn($this->processOutput(stdout: RMapi::OUTPUT_ENTER_ONE_TIME_CODE));
+
+        $this->expectException(RMApiInvalidCodeException::class);
+        $this->makeRMapi($runner)->authenticate('bad-code');
+    }
+
+    public function test_authenticate_returns_true_when_output_reports_sync_version_1_5(): void
+    {
+        Event::fake();
+        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner->method('run')
+            ->willReturn($this->processOutput(stdout: RMapi::OUTPUT_SYNC_VERSION_1_5));
+
+        $this->assertTrue($this->makeRMapi($runner)->authenticate('one-time-code'));
     }
 
     public function test_authenticate_throws_rm_api_token_creation_failed_exception_when_output_says_device_token_failure(): void
