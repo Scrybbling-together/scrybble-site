@@ -134,23 +134,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '422':
-          description: The request body is invalid
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [message, errors]
-                properties:
-                  message:
-                    type: string
-                    description: The first validation error.
-                  errors:
-                    type: object
-                    description: Validation errors by field name.
-                    additionalProperties:
-                      type: array
-                      items:
-                        type: string
+          $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/RateLimitExceeded'
   /api/sync/onetimecode:
@@ -186,6 +170,24 @@ paths:
           $ref: '#/components/responses/RateLimitExceeded'
 components:
   responses:
+    ValidationFailed:
+      description: The request body is invalid
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [message, errors]
+            properties:
+              message:
+                type: string
+                description: The first validation error.
+              errors:
+                type: object
+                description: Validation errors by field name.
+                additionalProperties:
+                  type: array
+                  items:
+                    type: string
     Unauthenticated:
       description: No valid access token was provided
       content:
@@ -196,7 +198,7 @@ components:
             required: [message]
             properties:
               message:
-                type: integer
+                type: string
                 description: Why the request was rejected.
     RateLimitExceeded:
       description: Rate limit of 180 requests per minute exceeded
