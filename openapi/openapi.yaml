@@ -166,6 +166,8 @@ paths:
                     $ref: '#/components/schemas/OnboardingState'
         '401':
           $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/RateLimitExceeded'
 components:
