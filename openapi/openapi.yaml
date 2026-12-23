@@ -207,7 +207,7 @@ paths:
           $ref: '#/components/responses/RateLimitExceeded'
   /api/sync/gumroadLicense:
     post:
-      operationId: gumroad.license
+      operationId: gumroad.license.connect
       summary: Connect a Gumroad license to the user's account
       responses:
         '200':

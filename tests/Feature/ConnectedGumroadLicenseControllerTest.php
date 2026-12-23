@@ -20,7 +20,7 @@ class ConnectedGumroadLicenseControllerTest extends TestCase
 
     public function test_gumroad_license_requires_authentication()
     {
-        $this->postJson(route('gumroad.license'), ['license' => 'abc'])->assertUnauthorized();
+        $this->postJson(route('gumroad.license.connect'), ['license' => 'abc'])->assertUnauthorized();
     }
 
     public function test_gumroad_license_connects_a_valid_license_and_returns_the_new_state()
@@ -29,7 +29,7 @@ class ConnectedGumroadLicenseControllerTest extends TestCase
         $this->gumroadApiRepliesWith(['success' => true]);
 
         $this->actingAs($user, 'api')
-            ->postJson(route('gumroad.license'), ['license' => 'abc'])
+            ->postJson(route('gumroad.license.connect'), ['license' => 'abc'])
             ->assertOk()
             ->assertExactJson(['newState' => OnboardingState::SetupOneTimeCode->value]);
 
@@ -42,7 +42,7 @@ class ConnectedGumroadLicenseControllerTest extends TestCase
         $this->gumroadApiRepliesWith(['success' => true]);
 
         $this->actingAs($user, 'api')
-            ->postJson(route('gumroad.license'), ['license' => 'abc'])
+            ->postJson(route('gumroad.license.connect'), ['license' => 'abc'])
             ->assertStatus(HttpResponse::HTTP_UNPROCESSABLE_ENTITY)
             ->assertExactJson(['error' => 'A license is already connected']);
     }
@@ -52,7 +52,7 @@ class ConnectedGumroadLicenseControllerTest extends TestCase
         $this->gumroadApiRepliesWith(new RequestException('Not found', new Request('POST', 'licenses/verify')));
 
         $this->actingAs(User::factory()->create(), 'api')
-            ->postJson(route('gumroad.license'), ['license' => 'abc'])
+            ->postJson(route('gumroad.license.connect'), ['license' => 'abc'])
             ->assertStatus(HttpResponse::HTTP_UNPROCESSABLE_ENTITY)
             ->assertExactJson(['error' => 'License "abc" not found, did you fill it in correctly?']);
     }
@@ -62,7 +62,7 @@ class ConnectedGumroadLicenseControllerTest extends TestCase
         $this->gumroadApiRepliesWith('not json');
 
         $this->actingAs(User::factory()->create(), 'api')
-            ->postJson(route('gumroad.license'), ['license' => 'abc'])
+            ->postJson(route('gumroad.license.connect'), ['license' => 'abc'])
             ->assertStatus(HttpResponse::HTTP_SERVICE_UNAVAILABLE)
             ->assertExactJson(['error' => 'Gumroad API error']);
     }
@@ -73,7 +73,7 @@ class ConnectedGumroadLicenseControllerTest extends TestCase
         $this->gumroadApiRepliesWith(['success' => false]);
 
         $this->actingAs($user, 'api')
-            ->postJson(route('gumroad.license'), ['license' => 'abc'])
+            ->postJson(route('gumroad.license.connect'), ['license' => 'abc'])
             ->assertStatus(HttpResponse::HTTP_UNPROCESSABLE_ENTITY)
             ->assertExactJson(['error' => 'Gumroad did not accept the license']);
 
