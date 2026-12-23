@@ -173,13 +173,7 @@ paths:
               schema:
                 oneOf:
                   - $ref: '#/components/schemas/ValidationErrors'
-                  - type: object
-                    additionalProperties: false
-                    required: [error]
-                    properties:
-                      error:
-                        type: string
-                        description: Why reMarkable rejected the code.
+                  - $ref: '#/components/schemas/ErrorMessage'
         '429':
           $ref: '#/components/responses/RateLimitExceeded'
   /api/sync/remarkable-connection:
@@ -209,9 +203,43 @@ paths:
     post:
       operationId: gumroad.license.connect
       summary: Connect a Gumroad license to the user's account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [license]
+              properties:
+                license:
+                  type: string
+                  description: The license key from the user's Gumroad purchase.
       responses:
         '200':
           description: Gumroad accepted the license, the license is connected to your user.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [newState]
+                properties:
+                  newState:
+                    $ref: '#/components/schemas/OnboardingState'
+        '422':
+          description: The license is invalid, was not accepted, or a license is already connected
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ValidationErrors'
+                  - $ref: '#/components/schemas/ErrorMessage'
+        '503':
+          description: Gumroad's reply could not be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '429':
@@ -253,6 +281,14 @@ components:
                 type: string
                 description: Why the request was rejected.
   schemas:
+    ErrorMessage:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string
+          description: Why the request failed.
     ValidationErrors:
       type: object
       required: [message, errors]
