@@ -139,7 +139,7 @@ paths:
           $ref: '#/components/responses/RateLimitExceeded'
   /api/sync/onetimecode:
     post:
-      operationId: remarkable.connect
+      operationId: remarkable.one-time-code
       summary: Connect the user's reMarkable account with a one-time code
       requestBody:
         required: true

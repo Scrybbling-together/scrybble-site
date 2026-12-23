@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\ReMarkable;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\CreateOnetimecodeRequest;
 use App\Services\OnboardingStateService;
 use App\Services\RMapi;
@@ -11,9 +12,9 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use InvalidArgumentException;
 
-class OnetimecodeController extends Controller
+class ReMarkableOneTimeCodeController extends Controller
 {
-    public function create(CreateOnetimecodeRequest $request, RMapi $RMapi, OnboardingStateService $onboarding_state_service): JsonResponse
+    public function __invoke(CreateOnetimecodeRequest $request, RMapi $RMapi, OnboardingStateService $onboarding_state_service): JsonResponse
     {
         try {
             $RMapi->authenticate($request->get('code'));

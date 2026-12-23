@@ -11,17 +11,17 @@ use Illuminate\Support\Facades\Event;
 use Tests\Support\FakesRMapiOutput;
 use Tests\TestCase;
 
-class OnetimecodeControllerTest extends TestCase
+class ReMarkableOneTimeCodeControllerTest extends TestCase
 {
     use FakesRMapiOutput;
     use RefreshDatabase;
 
-    public function test_remarkable_connect_requires_authentication()
+    public function test_remarkable_one_time_code_requires_authentication()
     {
-        $this->postJson(route('remarkable.connect'))->assertUnauthorized();
+        $this->postJson(route('remarkable.one-time-code'))->assertUnauthorized();
     }
 
-    public function test_remarkable_connect_returns_the_new_onboarding_state()
+    public function test_remarkable_one_time_code_returns_the_new_onboarding_state()
     {
         Event::fake();
         $user = User::factory()->create();
@@ -30,7 +30,7 @@ class OnetimecodeControllerTest extends TestCase
         UserStorage::get($user)->put('.rmapi-auth', "devicetoken: \"test-device-token\"\nusertoken: \"test-user-token\"");
 
         $this->actingAs($user, 'api')
-            ->postJson(route('remarkable.connect'), ['code' => 'abcdefgh'])
+            ->postJson(route('remarkable.one-time-code'), ['code' => 'abcdefgh'])
             ->assertOk()
             ->assertExactJson(['newState' => OnboardingState::Ready->value]);
     }

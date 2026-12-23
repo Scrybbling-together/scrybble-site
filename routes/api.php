@@ -6,7 +6,7 @@ use App\Http\Controllers\ConnectedGumroadLicenseController;
 use App\Http\Controllers\DebugBundleController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\OnboardingStateController;
-use App\Http\Controllers\OnetimecodeController;
+use App\Http\Controllers\ReMarkable\ReMarkableOneTimeCodeController;
 use App\Http\Controllers\ReMarkableDocumentFeedbackController;
 use App\Http\Controllers\ResetReMarkableConnectionController;
 use App\Http\Controllers\RMFiletreeController;
@@ -54,7 +54,7 @@ Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static fu
     Route::post('sync/search', [RMFiletreeController::class, 'search']);
 
     Route::post('sync/gumroadLicense', [ConnectedGumroadLicenseController::class, 'store']);
-    Route::post('sync/onetimecode', [OnetimecodeController::class, 'create'])->name('remarkable.connect');
+    Route::post('sync/onetimecode', ReMarkableOneTimeCodeController::class)->name('remarkable.one-time-code');
     Route::delete('sync/remarkable-connection', [ResetReMarkableConnectionController::class, 'destroy']);
 
     Route::get('/sync/user', SyncUserController::class);
