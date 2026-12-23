@@ -61,4 +61,26 @@ class SyncDeltaTest extends TestCase
         $filenames = collect($responseData)->pluck('filename')->toArray();
         $this->assertNotContains('/test/missing_file.pdf', $filenames);
     }
+
+    public function test_sync_delta_only_returns_the_users_own_syncs()
+    {
+        [$user, $otherUser] = User::factory()->createMany(2);
+
+        $ownSync = Sync::factory()->completed()->for($user)->create(['sync_id' => 'own-sync']);
+        $otherSync = Sync::factory()->completed()->for($otherUser)->create(['sync_id' => 'other-sync']);
+
+        $downloadService = $this->createMock(DownloadService::class);
+        $downloadService->expects($this->once())
+            ->method('prepareProcessedRemarksZipUrl')
+            ->with($user->id, 'own-sync')
+            ->willReturn('https://example.com/own-file-url');
+        $this->app->instance(DownloadService::class, $downloadService);
+
+        $this->actingAs($user, 'api')
+            ->getJson('/api/sync/delta')
+            ->assertOk()
+            ->assertJsonCount(1)
+            ->assertJsonPath('0.id', $ownSync->id)
+            ->assertJsonMissing(['id' => $otherSync->id]);
+    }
 }
