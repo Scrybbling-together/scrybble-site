@@ -6,14 +6,14 @@ use App\Enums\OnboardingState;
 use App\Helpers\UserStorage;
 use App\Models\User;
 use App\Services\RMapi;
-use App\Services\RMapiProcessOutput;
-use App\Services\RMapiProcessRunner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Tests\Support\FakesRMapiOutput;
 use Tests\TestCase;
 
 class OnetimecodeControllerTest extends TestCase
 {
+    use FakesRMapiOutput;
     use RefreshDatabase;
 
     public function test_remarkable_connect_requires_authentication()
@@ -33,14 +33,5 @@ class OnetimecodeControllerTest extends TestCase
             ->postJson(route('remarkable.connect'), ['code' => 'abcdefgh'])
             ->assertOk()
             ->assertExactJson(['newState' => OnboardingState::Ready->value]);
-    }
-
-    private function fakeRMapiOutput(User $user, string $output): void
-    {
-        $runner = $this->createMock(RMapiProcessRunner::class);
-        $runner->method('run')->willReturn(new RMapiProcessOutput(
-            combined: $output, stdout: $output, stderr: '', exitCode: 0,
-        ));
-        $this->app->instance(RMapi::class, new RMapi($user, $runner));
     }
 }
