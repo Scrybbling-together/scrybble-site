@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spectator\Spectator;
 use Tests\TestCase;
 
-class ResetReMarkableConnectionControllerTest extends TestCase
+class ReMarkableDisconnectControllerTest extends TestCase
 {
     use RefreshDatabase;
 

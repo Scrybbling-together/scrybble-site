@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\ReMarkable;
 
 use App\Helpers\UserStorage;
+use App\Http\Controllers\Controller;
 use App\Models\Sync;
 use App\Models\SyncLog;
 use App\Services\OnboardingStateService;
@@ -13,9 +14,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-class ResetReMarkableConnectionController extends Controller
+class ReMarkableDisconnectController extends Controller
 {
-    public function destroy(Request $request, OnboardingStateService $onboardingStateService): JsonResponse
+    public function __invoke(Request $request, OnboardingStateService $onboardingStateService): JsonResponse
     {
         $user = $request->user();
         $storage = UserStorage::get($user);

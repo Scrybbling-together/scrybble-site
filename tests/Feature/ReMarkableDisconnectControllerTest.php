@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-class ResetReMarkableConnectionTest extends TestCase
+class ReMarkableDisconnectControllerTest extends TestCase
 {
     use RefreshDatabase;
 
