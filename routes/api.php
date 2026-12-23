@@ -53,7 +53,7 @@ Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static fu
     Route::post('sync/RMFileTree', [RMFiletreeController::class, 'index']);
     Route::post('sync/search', [RMFiletreeController::class, 'search']);
 
-    Route::post('sync/gumroadLicense', [ConnectedGumroadLicenseController::class, 'store']);
+    Route::post('sync/gumroadLicense', [ConnectedGumroadLicenseController::class, 'store'])->name('gumroad.license');
     Route::post('sync/onetimecode', ReMarkableOneTimeCodeController::class)->name('remarkable.one-time-code');
     Route::delete('sync/remarkable-connection', ReMarkableDisconnectController::class)->name('remarkable.disconnect');
 
