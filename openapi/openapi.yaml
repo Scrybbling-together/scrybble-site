@@ -182,6 +182,29 @@ paths:
                         description: Why reMarkable rejected the code.
         '429':
           $ref: '#/components/responses/RateLimitExceeded'
+  /api/sync/remarkable-connection:
+    delete:
+      operationId: remarkable.disconnect
+      summary: Disconnect the user's reMarkable account and delete their sync data
+      responses:
+        '200':
+          description: The connection was reset. The response says what the user should do next.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [success, newState]
+                properties:
+                  success:
+                    type: boolean
+                    description: Always true. Failures are reported with an error status instead.
+                  newState:
+                    $ref: '#/components/schemas/OnboardingState'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
 components:
   responses:
     ValidationFailed:
