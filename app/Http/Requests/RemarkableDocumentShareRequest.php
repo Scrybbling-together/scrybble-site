@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Sync;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class RemarkableDocumentShareRequest extends FormRequest
 {
@@ -11,19 +11,9 @@ class RemarkableDocumentShareRequest extends FormRequest
     {
         return [
             'feedback' => ['nullable', 'string'],
-            'sync_id' => ['required', 'exists:sync,id'],
+            'sync_id' => ['required', Rule::exists('sync', 'id')->where('user_id', $this->user()->id)],
             'developer_access_consent_granted' => ['boolean'],
             'open_access_consent_granted' => ['boolean'],
         ];
-    }
-
-    public function authorize(): bool
-    {
-        $sync = Sync::find($this->input('sync_id'));
-        if (! $sync) {
-            return false;
-        }
-
-        return $this->user()->id === $sync->user_id;
     }
 }

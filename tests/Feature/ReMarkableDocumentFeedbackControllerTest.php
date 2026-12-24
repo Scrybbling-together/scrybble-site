@@ -1,0 +1,122 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Sync;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\HttpFoundation\Response;
+use Tests\TestCase;
+
+class ReMarkableDocumentFeedbackControllerTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_remarkable_document_feedback_share_requires_authentication()
+    {
+        $this->postJson(route('remarkable.document-feedback.share'), [])
+            ->assertStatus(Response::HTTP_UNAUTHORIZED);
+    }
+
+    public function test_remarkable_document_feedback_share_stores_the_feedback_for_the_user()
+    {
+        $user = User::factory()->create();
+        $sync = Sync::factory()->completed()->for($user)->create();
+
+        $this->actingAs($user, 'api')
+            ->postJson(route('remarkable.document-feedback.share'), [
+                'sync_id' => $sync->id,
+                'feedback' => 'The margins are cut off.',
+                'developer_access_consent_granted' => true,
+            ])
+            ->assertStatus(Response::HTTP_CREATED);
+
+        $this->assertDatabaseHas('remarkable_document_share', [
+            'user_id' => $user->id,
+            'sync_id' => $sync->id,
+            'feedback' => 'The margins are cut off.',
+            'developer_access_consent_granted' => true,
+            'open_access_consent_granted' => false,
+        ]);
+    }
+
+    public function test_remarkable_document_feedback_share_rejects_another_users_sync()
+    {
+        $other_users_sync = Sync::factory()->completed()->for(User::factory())->create();
+
+        $this->actingAs(User::factory()->create(), 'api')
+            ->postJson(route('remarkable.document-feedback.share'), [
+                'sync_id' => $other_users_sync->id,
+            ])
+            ->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJsonValidationErrors(['sync_id']);
+
+        $this->assertDatabaseCount('remarkable_document_share', 0);
+    }
+
+    public function test_remarkable_document_feedback_share_rejects_an_unknown_sync()
+    {
+        $this->actingAs(User::factory()->create(), 'api')
+            ->postJson(route('remarkable.document-feedback.share'), [
+                'sync_id' => 999999,
+            ])
+            ->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJsonValidationErrors(['sync_id']);
+    }
+
+    #[Group('security')]
+    public function test_remarkable_document_feedback_share_ignores_a_spoofed_user_id()
+    {
+        $user = User::factory()->create();
+        $other_user = User::factory()->create();
+        $sync = Sync::factory()->completed()->for($user)->create();
+
+        $this->actingAs($user, 'api')
+            ->postJson(route('remarkable.document-feedback.share'), [
+                'sync_id' => $sync->id,
+                'user_id' => $other_user->id,
+            ])
+            ->assertStatus(Response::HTTP_CREATED);
+
+        $this->assertDatabaseHas('remarkable_document_share', [
+            'sync_id' => $sync->id,
+            'user_id' => $user->id,
+        ]);
+    }
+
+    public function test_remarkable_document_feedback_share_defaults_the_consent_flags_to_false()
+    {
+        $user = User::factory()->create();
+        $sync = Sync::factory()->completed()->for($user)->create();
+
+        $this->actingAs($user, 'api')
+            ->postJson(route('remarkable.document-feedback.share'), [
+                'sync_id' => $sync->id,
+            ])
+            ->assertStatus(Response::HTTP_CREATED);
+
+        $this->assertDatabaseHas('remarkable_document_share', [
+            'sync_id' => $sync->id,
+            'developer_access_consent_granted' => false,
+            'open_access_consent_granted' => false,
+        ]);
+    }
+
+    public function test_remarkable_document_feedback_share_stores_no_feedback_when_none_is_given()
+    {
+        $user = User::factory()->create();
+        $sync = Sync::factory()->completed()->for($user)->create();
+
+        $this->actingAs($user, 'api')
+            ->postJson(route('remarkable.document-feedback.share'), [
+                'sync_id' => $sync->id,
+            ])
+            ->assertStatus(Response::HTTP_CREATED);
+
+        $this->assertDatabaseHas('remarkable_document_share', [
+            'sync_id' => $sync->id,
+            'feedback' => null,
+        ]);
+    }
+}
