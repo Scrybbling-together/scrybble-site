@@ -47,7 +47,7 @@ Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static fu
     Route::post('sync/file', SyncRequestController::class)->name('sync.request');
     Route::post('sync/status', SyncStatusController::class)->name('sync.status');
 
-    Route::post('sync/remarkable-document-share', [ReMarkableDocumentFeedbackController::class, 'store']);
+    Route::post('sync/remarkable-document-share', [ReMarkableDocumentFeedbackController::class, 'store'])->name('remarkable.document-feedback.share');
 
     Route::get('sync/delta', SyncDeltaController::class)->name('sync.delta');
     Route::get('sync/onboardingState', OnboardingStateController::class);
