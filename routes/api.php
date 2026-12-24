@@ -58,5 +58,5 @@ Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static fu
     Route::post('sync/onetimecode', ReMarkableOneTimeCodeController::class)->name('remarkable.one-time-code');
     Route::delete('sync/remarkable-connection', ReMarkableDisconnectController::class)->name('remarkable.disconnect');
 
-    Route::get('/sync/user', SyncUserController::class);
+    Route::get('/sync/user', SyncUserController::class)->name('user.show');
 });

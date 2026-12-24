@@ -23,7 +23,7 @@ final class SyncUserRmapiHostTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user, 'api');
 
-        $response = $this->getJson('/api/sync/user');
+        $response = $this->getJson(route('user.show'));
         $response->assertStatus(200);
         $response->assertJsonStructure(['rmapi_host']);
         $response->assertJsonPath('rmapi_host', null);
@@ -36,7 +36,7 @@ final class SyncUserRmapiHostTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user, 'api');
 
-        $response = $this->getJson('/api/sync/user');
+        $response = $this->getJson(route('user.show'));
         $response->assertStatus(200);
         $response->assertJsonStructure(['rmapi_host']);
         $response->assertJsonPath('rmapi_host', 'https://fake.local');
