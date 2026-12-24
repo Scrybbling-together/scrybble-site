@@ -339,6 +339,60 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/RateLimitExceeded'
+  /api/sync/remarkable-document-share:
+    post:
+      operationId: remarkable.document-feedback.share
+      summary: Share a synced document, with optional feedback, with the developers or with the whole community
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sync_id, developer_access_consent_granted, open_access_consent_granted]
+              properties:
+                sync_id:
+                  type: integer
+                  description: The sync of the document to share. It must be one of your own syncs.
+                feedback:
+                  type: string
+                  maxLength: 16383
+                  description: What the user wants the developers to know about the document.
+                developer_access_consent_granted:
+                  type: boolean
+                  description: Whether the Scrybble developers may access the document, to help with the feedback.
+                open_access_consent_granted:
+                  type: boolean
+                  description: Whether anyone with the link may download the document, signed in or not, not only the Scrybble developers.
+      responses:
+        '201':
+          description: The share was stored.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [id, sync_id, feedback, developer_access_consent_granted, open_access_consent_granted, created_at]
+                properties:
+                  id:
+                    type: integer
+                  sync_id:
+                    type: integer
+                  feedback:
+                    type: string
+                  developer_access_consent_granted:
+                    type: boolean
+                  open_access_consent_granted:
+                    type: boolean
+                  created_at:
+                    type: string
+                    format: date-time
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
 components:
   responses:
     ValidationFailed:
