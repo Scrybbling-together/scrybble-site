@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\UserResource;
 use App\Models\Sync;
 use App\Services\GumroadService;
 use App\Services\OnboardingStateService;
@@ -19,7 +20,7 @@ class SyncUserController extends Controller
         $user = $request->user();
 
         return [
-            'user' => $user,
+            'user' => UserResource::make($user),
             'subscription_status' => $this->gumroadService->licenseInfo(),
             'total_syncs' => Sync::forUser($user)->count(),
             'onboarding_state' => $this->onboardingStateService->getState(),

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\GumroadSubscriptionEnd;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Support\Facades\Auth;
 
@@ -24,9 +25,9 @@ class GumroadService
             $info = json_decode($res->getBody()->getContents(), JSON_THROW_ON_ERROR | JSON_OBJECT_AS_ARRAY);
             $purchase = $info['purchase'];
 
-            $cancelled = $purchase['subscription_cancelled_at'];
-            $ended = $purchase['subscription_ended_at'];
-            $failed = $purchase['subscription_failed_at'];
+            $cancelled = $purchase[GumroadSubscriptionEnd::Cancelled->value];
+            $ended = $purchase[GumroadSubscriptionEnd::Ended->value];
+            $failed = $purchase[GumroadSubscriptionEnd::Failed->value];
 
             $response['exists'] = true;
             $response['licenseInformation'] = [
