@@ -13,8 +13,8 @@ class RemarkableDocumentShareRequest extends FormRequest
         return [
             'feedback' => ['nullable', 'string', 'max:'.RemarkableDocumentShare::FEEDBACK_MAX_LENGTH],
             'sync_id' => ['required', Rule::exists('sync', 'id')->where('user_id', $this->user()->id)],
-            'developer_access_consent_granted' => ['boolean'],
-            'open_access_consent_granted' => ['boolean'],
+            'developer_access_consent_granted' => ['required', 'boolean'],
+            'open_access_consent_granted' => ['required', 'boolean'],
         ];
     }
 }

@@ -29,6 +29,7 @@ class ReMarkableDocumentFeedbackControllerTest extends TestCase
                 'sync_id' => $sync->id,
                 'feedback' => 'The margins are cut off.',
                 'developer_access_consent_granted' => true,
+                'open_access_consent_granted' => false,
             ])
             ->assertStatus(Response::HTTP_CREATED);
 
@@ -48,6 +49,8 @@ class ReMarkableDocumentFeedbackControllerTest extends TestCase
         $this->actingAs(User::factory()->create(), 'api')
             ->postJson(route('remarkable.document-feedback.share'), [
                 'sync_id' => $other_users_sync->id,
+                'developer_access_consent_granted' => true,
+                'open_access_consent_granted' => false,
             ])
             ->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
             ->assertJsonValidationErrors(['sync_id']);
@@ -60,6 +63,8 @@ class ReMarkableDocumentFeedbackControllerTest extends TestCase
         $this->actingAs(User::factory()->create(), 'api')
             ->postJson(route('remarkable.document-feedback.share'), [
                 'sync_id' => 999999,
+                'developer_access_consent_granted' => true,
+                'open_access_consent_granted' => false,
             ])
             ->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
             ->assertJsonValidationErrors(['sync_id']);
@@ -75,6 +80,8 @@ class ReMarkableDocumentFeedbackControllerTest extends TestCase
         $this->actingAs($user, 'api')
             ->postJson(route('remarkable.document-feedback.share'), [
                 'sync_id' => $sync->id,
+                'developer_access_consent_granted' => true,
+                'open_access_consent_granted' => false,
                 'user_id' => $other_user->id,
             ])
             ->assertStatus(Response::HTTP_CREATED);
@@ -82,24 +89,6 @@ class ReMarkableDocumentFeedbackControllerTest extends TestCase
         $this->assertDatabaseHas('remarkable_document_share', [
             'sync_id' => $sync->id,
             'user_id' => $user->id,
-        ]);
-    }
-
-    public function test_remarkable_document_feedback_share_defaults_the_consent_flags_to_false()
-    {
-        $user = User::factory()->create();
-        $sync = Sync::factory()->completed()->for($user)->create();
-
-        $this->actingAs($user, 'api')
-            ->postJson(route('remarkable.document-feedback.share'), [
-                'sync_id' => $sync->id,
-            ])
-            ->assertStatus(Response::HTTP_CREATED);
-
-        $this->assertDatabaseHas('remarkable_document_share', [
-            'sync_id' => $sync->id,
-            'developer_access_consent_granted' => false,
-            'open_access_consent_granted' => false,
         ]);
     }
 
@@ -111,6 +100,8 @@ class ReMarkableDocumentFeedbackControllerTest extends TestCase
         $this->actingAs($user, 'api')
             ->postJson(route('remarkable.document-feedback.share'), [
                 'sync_id' => $sync->id,
+                'developer_access_consent_granted' => true,
+                'open_access_consent_granted' => false,
             ])
             ->assertStatus(Response::HTTP_CREATED);
 
@@ -128,6 +119,8 @@ class ReMarkableDocumentFeedbackControllerTest extends TestCase
         $this->actingAs($user, 'api')
             ->postJson(route('remarkable.document-feedback.share'), [
                 'sync_id' => $failed_sync->id,
+                'developer_access_consent_granted' => true,
+                'open_access_consent_granted' => false,
             ])
             ->assertStatus(Response::HTTP_CREATED);
     }
@@ -140,6 +133,8 @@ class ReMarkableDocumentFeedbackControllerTest extends TestCase
         $this->actingAs($user, 'api')
             ->postJson(route('remarkable.document-feedback.share'), [
                 'sync_id' => $running_sync->id,
+                'developer_access_consent_granted' => true,
+                'open_access_consent_granted' => false,
             ])
             ->assertStatus(Response::HTTP_CREATED);
     }
@@ -152,12 +147,30 @@ class ReMarkableDocumentFeedbackControllerTest extends TestCase
         $this->actingAs($user, 'api')
             ->postJson(route('remarkable.document-feedback.share'), [
                 'sync_id' => $sync->id,
+                'developer_access_consent_granted' => true,
+                'open_access_consent_granted' => false,
             ])
             ->assertStatus(Response::HTTP_CREATED)
             ->assertJsonPath('sync_id', $sync->id)
             ->assertJsonPath('feedback', null)
-            ->assertJsonPath('developer_access_consent_granted', false)
+            ->assertJsonPath('developer_access_consent_granted', true)
             ->assertJsonPath('open_access_consent_granted', false)
             ->assertJsonStructure(['id', 'created_at']);
+    }
+
+    public function test_remarkable_document_feedback_share_returns_the_consent_flags_as_booleans()
+    {
+        $user = User::factory()->create();
+        $sync = Sync::factory()->completed()->for($user)->create();
+
+        $this->actingAs($user, 'api')
+            ->postJson(route('remarkable.document-feedback.share'), [
+                'sync_id' => $sync->id,
+                'developer_access_consent_granted' => 1,
+                'open_access_consent_granted' => 0,
+            ])
+            ->assertStatus(Response::HTTP_CREATED)
+            ->assertJsonPath('developer_access_consent_granted', true)
+            ->assertJsonPath('open_access_consent_granted', false);
     }
 }

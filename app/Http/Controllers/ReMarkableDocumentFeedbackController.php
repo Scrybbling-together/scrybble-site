@@ -18,7 +18,7 @@ class ReMarkableDocumentFeedbackController extends Controller
     {
         $arr = array_merge($request->validated(), ['user_id' => Auth::id()]);
 
-        return RemarkableDocumentShareResource::make(RemarkableDocumentShare::create($arr)->refresh());
+        return RemarkableDocumentShareResource::make(RemarkableDocumentShare::create($arr));
     }
 
     //    public function show(RemarkableDocumentShare $remarkableDocumentShare)
