@@ -143,4 +143,21 @@ class ReMarkableDocumentFeedbackControllerTest extends TestCase
             ])
             ->assertStatus(Response::HTTP_CREATED);
     }
+
+    public function test_remarkable_document_feedback_share_returns_the_complete_share()
+    {
+        $user = User::factory()->create();
+        $sync = Sync::factory()->completed()->for($user)->create();
+
+        $this->actingAs($user, 'api')
+            ->postJson(route('remarkable.document-feedback.share'), [
+                'sync_id' => $sync->id,
+            ])
+            ->assertStatus(Response::HTTP_CREATED)
+            ->assertJsonPath('sync_id', $sync->id)
+            ->assertJsonPath('feedback', null)
+            ->assertJsonPath('developer_access_consent_granted', false)
+            ->assertJsonPath('open_access_consent_granted', false)
+            ->assertJsonStructure(['id', 'created_at']);
+    }
 }

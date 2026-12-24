@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\RemarkableDocumentShareRequest;
+use App\Http\Resources\RemarkableDocumentShareResource;
 use App\Models\RemarkableDocumentShare;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,7 +18,7 @@ class ReMarkableDocumentFeedbackController extends Controller
     {
         $arr = array_merge($request->validated(), ['user_id' => Auth::id()]);
 
-        return RemarkableDocumentShare::create($arr);
+        return RemarkableDocumentShareResource::make(RemarkableDocumentShare::create($arr)->refresh());
     }
 
     //    public function show(RemarkableDocumentShare $remarkableDocumentShare)
