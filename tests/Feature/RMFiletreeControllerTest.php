@@ -22,7 +22,7 @@ class RMFiletreeControllerTest extends TestCase
 
     public function test_filetree_requires_authentication()
     {
-        $response = $this->postJson('/api/sync/RMFileTree', []);
+        $response = $this->postJson(route('remarkable.file-tree'), []);
 
         $response->assertStatus(401);
     }
@@ -62,7 +62,7 @@ class RMFiletreeControllerTest extends TestCase
 
         $this->app->instance(RMapi::class, $mockRmapi);
 
-        $response = $this->postJson('/api/sync/RMFileTree', []);
+        $response = $this->postJson(route('remarkable.file-tree'), []);
 
         $response->assertStatus(200);
         $response->assertJsonPath('cwd', '/');
@@ -93,7 +93,7 @@ class RMFiletreeControllerTest extends TestCase
 
         $this->app->instance(RMapi::class, $mockRmapi);
 
-        $response = $this->postJson('/api/sync/RMFileTree', ['path' => '/Work/']);
+        $response = $this->postJson(route('remarkable.file-tree'), ['path' => '/Work/']);
 
         $response->assertStatus(200);
         $response->assertJsonPath('cwd', '/Work/');
@@ -115,7 +115,7 @@ class RMFiletreeControllerTest extends TestCase
 
         $this->app->instance(RMapi::class, $mockRmapi);
 
-        $response = $this->postJson('/api/sync/RMFileTree', ['path' => '/Work/Projects/']);
+        $response = $this->postJson(route('remarkable.file-tree'), ['path' => '/Work/Projects/']);
 
         $response->assertStatus(200);
         $response->assertJsonCount(1, 'items');
@@ -135,7 +135,7 @@ class RMFiletreeControllerTest extends TestCase
 
         $this->app->instance(RMapi::class, $mockRmapi);
 
-        $response = $this->postJson('/api/sync/RMFileTree', ['path' => '/']);
+        $response = $this->postJson(route('remarkable.file-tree'), ['path' => '/']);
 
         $response->assertStatus(200);
         $response->assertJsonCount(0, 'items');
@@ -181,7 +181,7 @@ class RMFiletreeControllerTest extends TestCase
 
         $this->app->instance(RMapi::class, $mockRmapi);
 
-        $response = $this->postJson('/api/sync/RMFileTree', []);
+        $response = $this->postJson(route('remarkable.file-tree'), []);
 
         $response->assertStatus(200);
 
@@ -217,7 +217,7 @@ class RMFiletreeControllerTest extends TestCase
 
         $this->app->instance(RMapi::class, $mockRmapi);
 
-        $response = $this->postJson('/api/sync/RMFileTree', []);
+        $response = $this->postJson(route('remarkable.file-tree'), []);
 
         $response->assertStatus(200);
         $response->assertJsonPath('items.0.sync', null);
@@ -262,7 +262,7 @@ class RMFiletreeControllerTest extends TestCase
 
         $this->app->instance(RMapi::class, $mockRmapi);
 
-        $response = $this->postJson('/api/sync/RMFileTree', []);
+        $response = $this->postJson(route('remarkable.file-tree'), []);
 
         $response->assertStatus(200);
         $response->assertJsonPath('items.0.sync.id', $latestSync->id);

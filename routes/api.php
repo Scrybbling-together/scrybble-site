@@ -50,7 +50,7 @@ Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static fu
 
     Route::get('sync/delta', SyncDeltaController::class)->name('sync.delta');
     Route::get('sync/onboardingState', OnboardingStateController::class);
-    Route::post('sync/RMFileTree', [RMFiletreeController::class, 'index']);
+    Route::post('sync/RMFileTree', [RMFiletreeController::class, 'index'])->name('remarkable.file-tree');
     Route::post('sync/search', [RMFiletreeController::class, 'search']);
 
     Route::post('sync/gumroadLicense', GumroadLicenseConnectController::class)->name('gumroad.license.connect');
