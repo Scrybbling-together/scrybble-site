@@ -8,7 +8,7 @@ use App\Services\RMapi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class RMFiletreeControllerTest extends TestCase
+class ReMarkableFileTreeControllerTest extends TestCase
 {
     use RefreshDatabase;
 

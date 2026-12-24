@@ -9,7 +9,7 @@ use Spectator\Spectator;
 use Tests\Support\FakesRMapiOutput;
 use Tests\TestCase;
 
-class RMFiletreeControllerTest extends TestCase
+class ReMarkableFileTreeControllerTest extends TestCase
 {
     use FakesRMapiOutput, RefreshDatabase;
 
