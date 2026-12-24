@@ -7,10 +7,10 @@ use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\Gumroad\GumroadLicenseConnectController;
 use App\Http\Controllers\OnboardingStateController;
 use App\Http\Controllers\ReMarkable\ReMarkableDisconnectController;
+use App\Http\Controllers\ReMarkable\ReMarkableFileSearchController;
 use App\Http\Controllers\ReMarkable\ReMarkableFileTreeController;
 use App\Http\Controllers\ReMarkable\ReMarkableOneTimeCodeController;
 use App\Http\Controllers\ReMarkableDocumentFeedbackController;
-use App\Http\Controllers\RMFiletreeController;
 use App\Http\Controllers\Sync\SyncDeltaController;
 use App\Http\Controllers\Sync\SyncRequestController;
 use App\Http\Controllers\Sync\SyncStatusController;
@@ -52,7 +52,7 @@ Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static fu
     Route::get('sync/delta', SyncDeltaController::class)->name('sync.delta');
     Route::get('sync/onboardingState', OnboardingStateController::class);
     Route::post('sync/RMFileTree', ReMarkableFileTreeController::class)->name('remarkable.file-tree');
-    Route::post('sync/search', [RMFiletreeController::class, 'search'])->name('remarkable.file-search');
+    Route::post('sync/search', ReMarkableFileSearchController::class)->name('remarkable.file-search');
 
     Route::post('sync/gumroadLicense', GumroadLicenseConnectController::class)->name('gumroad.license.connect');
     Route::post('sync/onetimecode', ReMarkableOneTimeCodeController::class)->name('remarkable.one-time-code');

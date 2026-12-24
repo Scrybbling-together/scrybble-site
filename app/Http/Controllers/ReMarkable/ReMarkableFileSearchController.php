@@ -1,15 +1,16 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\ReMarkable;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\SearchRequest;
 use App\Models\Sync;
 use App\Services\RMapi;
 use Illuminate\Http\JsonResponse;
 
-class RMFiletreeController extends Controller
+class ReMarkableFileSearchController extends Controller
 {
-    public function search(SearchRequest $request, RMapi $rmapi): JsonResponse
+    public function __invoke(SearchRequest $request, RMapi $rmapi): JsonResponse
     {
         $files = $rmapi->find(
             $request->input('query'),

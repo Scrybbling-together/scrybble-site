@@ -8,7 +8,7 @@ use App\Services\RMapi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class SearchFilesTest extends TestCase
+class ReMarkableFileSearchControllerTest extends TestCase
 {
     use RefreshDatabase;
 
