@@ -379,7 +379,7 @@ paths:
                   sync_id:
                     type: integer
                   feedback:
-                    type: string
+                    type: [string, 'null']
                   developer_access_consent_granted:
                     type: boolean
                   open_access_consent_granted:

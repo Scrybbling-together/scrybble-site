@@ -7,10 +7,10 @@ use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\Gumroad\GumroadLicenseConnectController;
 use App\Http\Controllers\OnboardingStateController;
 use App\Http\Controllers\ReMarkable\ReMarkableDisconnectController;
+use App\Http\Controllers\ReMarkable\ReMarkableDocumentFeedbackShareController;
 use App\Http\Controllers\ReMarkable\ReMarkableFileSearchController;
 use App\Http\Controllers\ReMarkable\ReMarkableFileTreeController;
 use App\Http\Controllers\ReMarkable\ReMarkableOneTimeCodeController;
-use App\Http\Controllers\ReMarkableDocumentFeedbackController;
 use App\Http\Controllers\Sync\SyncDeltaController;
 use App\Http\Controllers\Sync\SyncRequestController;
 use App\Http\Controllers\Sync\SyncStatusController;
@@ -47,7 +47,7 @@ Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static fu
     Route::post('sync/file', SyncRequestController::class)->name('sync.request');
     Route::post('sync/status', SyncStatusController::class)->name('sync.status');
 
-    Route::post('sync/remarkable-document-share', [ReMarkableDocumentFeedbackController::class, 'store'])->name('remarkable.document-feedback.share');
+    Route::post('sync/remarkable-document-share', ReMarkableDocumentFeedbackShareController::class)->name('remarkable.document-feedback.share');
 
     Route::get('sync/delta', SyncDeltaController::class)->name('sync.delta');
     Route::get('sync/onboardingState', OnboardingStateController::class);

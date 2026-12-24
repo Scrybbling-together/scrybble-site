@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
-class ReMarkableDocumentFeedbackControllerTest extends TestCase
+class ReMarkableDocumentFeedbackShareControllerTest extends TestCase
 {
     use RefreshDatabase;
 

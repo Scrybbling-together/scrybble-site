@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spectator\Spectator;
 use Tests\TestCase;
 
-class ReMarkableDocumentFeedbackControllerTest extends TestCase
+class ReMarkableDocumentFeedbackShareControllerTest extends TestCase
 {
     use RefreshDatabase;
 
