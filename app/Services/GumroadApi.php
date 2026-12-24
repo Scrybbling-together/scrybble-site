@@ -2,11 +2,15 @@
 
 namespace App\Services;
 
+use App\Exceptions\Gumroad\GumroadLicenseNotFoundException;
+use App\Exceptions\Gumroad\GumroadUnavailableException;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Psr\Http\Message\ResponseInterface;
+use Symfony\Component\HttpFoundation\Response;
 
 class GumroadApi
 {
@@ -14,9 +18,9 @@ class GumroadApi
 
     private Client $client;
 
-    public function __construct()
+    public function __construct(?Client $client = null)
     {
-        $this->client = new Client([
+        $this->client = $client ?? new Client([
             'base_uri' => self::API_ROOT,
             'query' => [
                 'access_token' => config('services.gumroad.token'),
@@ -45,11 +49,21 @@ class GumroadApi
      */
     public function verifyLicense(string $license): ResponseInterface
     {
-        return $this->client->post('licenses/verify', [
-            'json' => [
-                'product_permalink' => 'remarkable-to-obsidian',
-                'license_key' => $license,
-            ],
-        ])->withHeader('Content-Type', 'application/json');
+        try {
+            return $this->client->post('licenses/verify', [
+                'json' => [
+                    'product_permalink' => 'remarkable-to-obsidian',
+                    'license_key' => $license,
+                ],
+            ])->withHeader('Content-Type', 'application/json');
+        } catch (ClientException $e) {
+            if ($e->getCode() === Response::HTTP_NOT_FOUND) {
+                throw new GumroadLicenseNotFoundException(previous: $e);
+            }
+
+            throw new GumroadUnavailableException(previous: $e);
+        } catch (GuzzleException $e) {
+            throw new GumroadUnavailableException(previous: $e);
+        }
     }
 }
