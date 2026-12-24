@@ -22,7 +22,7 @@ class SearchFilesTest extends TestCase
 
     public function test_search_requires_authentication()
     {
-        $response = $this->postJson('/api/sync/search', [
+        $response = $this->postJson(route('remarkable.file-search'), [
             'starred' => true,
         ]);
 
@@ -33,7 +33,7 @@ class SearchFilesTest extends TestCase
     {
         $this->actingAs($this->user, 'api');
 
-        $response = $this->postJson('/api/sync/search', []);
+        $response = $this->postJson(route('remarkable.file-search'), []);
 
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['filters']);
@@ -43,7 +43,7 @@ class SearchFilesTest extends TestCase
     {
         $this->actingAs($this->user, 'api');
 
-        $response = $this->postJson('/api/sync/search', [
+        $response = $this->postJson(route('remarkable.file-search'), [
             'query' => null,
             'starred' => null,
             'tags' => [],
@@ -76,7 +76,7 @@ class SearchFilesTest extends TestCase
 
         $this->app->instance(RMapi::class, $mockRmapi);
 
-        $response = $this->postJson('/api/sync/search', [
+        $response = $this->postJson(route('remarkable.file-search'), [
             'starred' => true,
         ]);
 
@@ -110,7 +110,7 @@ class SearchFilesTest extends TestCase
 
         $this->app->instance(RMapi::class, $mockRmapi);
 
-        $response = $this->postJson('/api/sync/search', [
+        $response = $this->postJson(route('remarkable.file-search'), [
             'query' => '.*report.*',
         ]);
 
@@ -143,7 +143,7 @@ class SearchFilesTest extends TestCase
 
         $this->app->instance(RMapi::class, $mockRmapi);
 
-        $response = $this->postJson('/api/sync/search', [
+        $response = $this->postJson(route('remarkable.file-search'), [
             'tags' => ['Work', 'Important'],
         ]);
 
@@ -176,7 +176,7 @@ class SearchFilesTest extends TestCase
 
         $this->app->instance(RMapi::class, $mockRmapi);
 
-        $response = $this->postJson('/api/sync/search', [
+        $response = $this->postJson(route('remarkable.file-search'), [
             'query' => '.*meeting.*',
             'starred' => true,
             'tags' => ['Work'],
@@ -226,7 +226,7 @@ class SearchFilesTest extends TestCase
 
         $this->app->instance(RMapi::class, $mockRmapi);
 
-        $response = $this->postJson('/api/sync/search', [
+        $response = $this->postJson(route('remarkable.file-search'), [
             'starred' => true,
         ]);
 
@@ -253,7 +253,7 @@ class SearchFilesTest extends TestCase
 
         $this->app->instance(RMapi::class, $mockRmapi);
 
-        $response = $this->postJson('/api/sync/search', [
+        $response = $this->postJson(route('remarkable.file-search'), [
             'query' => 'nonexistent-file-pattern',
         ]);
 
@@ -265,7 +265,7 @@ class SearchFilesTest extends TestCase
     {
         $this->actingAs($this->user, 'api');
 
-        $response = $this->postJson('/api/sync/search', [
+        $response = $this->postJson(route('remarkable.file-search'), [
             'tags' => [123, true],
         ]);
 
@@ -277,7 +277,7 @@ class SearchFilesTest extends TestCase
     {
         $this->actingAs($this->user, 'api');
 
-        $response = $this->postJson('/api/sync/search', [
+        $response = $this->postJson(route('remarkable.file-search'), [
             'query' => 123,
         ]);
 
@@ -289,7 +289,7 @@ class SearchFilesTest extends TestCase
     {
         $this->actingAs($this->user, 'api');
 
-        $response = $this->postJson('/api/sync/search', [
+        $response = $this->postJson(route('remarkable.file-search'), [
             'starred' => 'yes',
         ]);
 
