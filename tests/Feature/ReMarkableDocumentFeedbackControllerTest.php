@@ -119,4 +119,28 @@ class ReMarkableDocumentFeedbackControllerTest extends TestCase
             'feedback' => null,
         ]);
     }
+
+    public function test_remarkable_document_feedback_share_accepts_a_failed_sync()
+    {
+        $user = User::factory()->create();
+        $failed_sync = Sync::factory()->stuck()->for($user)->create();
+
+        $this->actingAs($user, 'api')
+            ->postJson(route('remarkable.document-feedback.share'), [
+                'sync_id' => $failed_sync->id,
+            ])
+            ->assertStatus(Response::HTTP_CREATED);
+    }
+
+    public function test_remarkable_document_feedback_share_accepts_a_running_sync()
+    {
+        $user = User::factory()->create();
+        $running_sync = Sync::factory()->running()->for($user)->create();
+
+        $this->actingAs($user, 'api')
+            ->postJson(route('remarkable.document-feedback.share'), [
+                'sync_id' => $running_sync->id,
+            ])
+            ->assertStatus(Response::HTTP_CREATED);
+    }
 }

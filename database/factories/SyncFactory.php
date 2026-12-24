@@ -68,6 +68,28 @@ class SyncFactory extends Factory
     }
 
     /**
+     * Not completed yet, and too recent for `Sync::hasError()` to report it as failed.
+     */
+    public function running(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'completed' => false,
+            'created_at' => now(),
+        ]);
+    }
+
+    /**
+     * Never completed, and old enough that `Sync::hasError()` reports it as failed.
+     */
+    public function stuck(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'completed' => false,
+            'created_at' => now()->subMinutes(Sync::STUCK_AFTER_MINUTES + 1),
+        ]);
+    }
+
+    /**
      * Indicate that the sync is for a missing file (exists in DB but not filesystem).
      *
      * @return static
