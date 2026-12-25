@@ -437,6 +437,23 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '429':
           $ref: '#/components/responses/RateLimitExceeded'
+  /api/sync/onboardingState:
+    get:
+      operationId: onboarding-state.show
+      summary: Show how far the user is through setting up their account
+      responses:
+        '200':
+          description: The user's onboarding state, as a bare JSON string.
+          content:
+            application/json:
+              schema:
+                # allOf is a necessary workaround for Spectator
+                allOf:
+                  - $ref: '#/components/schemas/OnboardingState'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
 components:
   responses:
     ValidationFailed:
