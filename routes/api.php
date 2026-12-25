@@ -34,7 +34,7 @@ Route::middleware('auth:api')->get('/user', function (Request $request) {
 });
 
 Route::prefix('debug-bundle')->middleware(['web'])->group(function () {
-    Route::get('{sync:sync_id}/input', [DebugBundleController::class, 'input']);
+    Route::get('{sync:sync_id}/input', [DebugBundleController::class, 'input'])->name('debug-bundle.rmdoc.download');
     Route::get('{sync:sync_id}/full', [DebugBundleController::class, 'full']);
 });
 
