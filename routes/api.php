@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Http\Controllers\DebugBundle\DebugBundleFullDownloadController;
 use App\Http\Controllers\DebugBundle\DebugBundleRmdocDownloadController;
-use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\Gumroad\GumroadLicenseConnectController;
 use App\Http\Controllers\Onboarding\OnboardingStateShowController;
 use App\Http\Controllers\ReMarkable\ReMarkableDisconnectController;
@@ -13,6 +12,7 @@ use App\Http\Controllers\ReMarkable\ReMarkableFileSearchController;
 use App\Http\Controllers\ReMarkable\ReMarkableFileTreeController;
 use App\Http\Controllers\ReMarkable\ReMarkableOneTimeCodeController;
 use App\Http\Controllers\Sync\SyncDeltaController;
+use App\Http\Controllers\Sync\SyncDownloadController;
 use App\Http\Controllers\Sync\SyncRequestController;
 use App\Http\Controllers\Sync\SyncStatusController;
 use App\Http\Controllers\User\UserShowController;
@@ -40,11 +40,7 @@ Route::prefix('debug-bundle')->middleware(['web'])->group(function () {
 });
 
 Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static function () {
-    Route::get('prmdownload/{path}', [DownloadController::class, 'download'])
-        ->middleware('auth:api')
-        ->where('path', '.*')
-        ->name('prmdownload');
-
+    Route::get('sync/{sync:sync_id}/download', SyncDownloadController::class)->name('sync.download');
     Route::post('sync/file', SyncRequestController::class)->name('sync.request');
     Route::post('sync/status', SyncStatusController::class)->name('sync.status');
 

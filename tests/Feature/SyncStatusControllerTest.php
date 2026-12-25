@@ -7,6 +7,7 @@ use App\Models\SyncLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpFoundation\Response;
+use Tests\Support\UserStorageFixture;
 use Tests\TestCase;
 
 class SyncStatusControllerTest extends TestCase
@@ -44,6 +45,24 @@ class SyncStatusControllerTest extends TestCase
             ->assertJsonPath('completed', true)
             ->assertJsonPath('error', false)
             ->assertJsonStructure(['download_url']);
+    }
+
+    public function test_sync_status_download_url_serves_the_processed_zip()
+    {
+        $owner = User::factory()->create();
+        $sync = Sync::factory()
+            ->recycle($owner)
+            ->completed()
+            ->withUserStorage(fn (UserStorageFixture $storage, Sync $sync) => $storage->withProcessedZip($sync->sync_id, 'processed zip'))
+            ->create();
+
+        $downloadUrl = $this->actingAs($owner, 'api')
+            ->postJson(route('sync.status'), ['sync_id' => $sync->id])
+            ->json('download_url');
+
+        $this->actingAs($owner, 'api')
+            ->get($downloadUrl)
+            ->assertDownload("{$sync->sync_id}.zip");
     }
 
     public function test_sync_status_of_a_sync_with_an_error_log_reports_an_error()

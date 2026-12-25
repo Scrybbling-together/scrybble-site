@@ -30,6 +30,11 @@ class SyncPolicy
             : Response::denyAsNotFound();
     }
 
+    public function download(User $user, Sync $sync): Response
+    {
+        return $user->owns($sync) ? Response::allow() : Response::denyAsNotFound();
+    }
+
     private function canAdminister(?User $user, Sync $sync): bool
     {
         return $user?->isAdmin() || $user?->owns($sync);
