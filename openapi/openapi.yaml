@@ -393,6 +393,50 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/RateLimitExceeded'
+  /api/sync/user:
+    get:
+      operationId: user.show
+      summary: Show the signed-in user's account
+      responses:
+        '200':
+          description: The account of the signed-in user.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [user, subscription_status, onboarding_state, total_syncs, rmapi_host]
+                properties:
+                  user:
+                    type: object
+                    additionalProperties: false
+                    required: [id, name, email, created_at]
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      email:
+                        type: string
+                      created_at:
+                        type: string
+                        format: date-time
+                  subscription_status:
+                    oneOf:
+                      - type: 'null'
+                      - $ref: '#/components/schemas/GumroadSubscriptionStatus'
+                  onboarding_state:
+                    $ref: '#/components/schemas/OnboardingState'
+                  total_syncs:
+                    type: integer
+                    description: How many syncs the user has requested.
+                  rmapi_host:
+                    type: [string, 'null']
+                    description: The host rmapi talks to, for self-hosted setups. Null for the reMarkable cloud.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
 components:
   responses:
     ValidationFailed:
@@ -524,6 +568,39 @@ components:
           oneOf:
             - type: 'null'
             - $ref: '#/components/schemas/MostRecentSync'
+    GumroadSubscriptionStatus:
+      type: object
+      description: The state of the user's Gumroad license. The whole property is null when the user has no license.
+      required: [license, exists, lifetime]
+      properties:
+        license:
+          type: string
+          description: The license key the user connected.
+        exists:
+          type: [boolean, 'null']
+          description: Whether Gumroad knows the license. Null when Gumroad could not be reached.
+        lifetime:
+          type: boolean
+          description: Whether the license was bought as a lifetime license.
+        licenseInformation:
+          type: object
+          additionalProperties: false
+          description: Present only when Gumroad knows the license.
+          required: [uses, order_number, sale_id, subscription_id, active]
+          properties:
+            uses:
+              type: integer
+              description: How many times the license has been verified by Gumroad.
+            order_number:
+              type: integer
+            sale_id:
+              type: string
+            subscription_id:
+              type: [string, 'null']
+              description: Null for a purchase that is not a subscription.
+            active:
+              type: boolean
+              description: False once the subscription was cancelled, ended or failed.
   securitySchemes:
     bearerAuth:
       type: http
