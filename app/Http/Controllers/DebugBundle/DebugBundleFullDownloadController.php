@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\DebugBundle;
 
+use App\Http\Controllers\Controller;
 use App\Models\Sync;
 use Illuminate\Support\Facades\Storage;
 use RecursiveDirectoryIterator;
@@ -11,9 +12,9 @@ use RecursiveIteratorIterator;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use ZipArchive;
 
-class DebugBundleController extends Controller
+class DebugBundleFullDownloadController extends Controller
 {
-    public function full(Sync $sync): BinaryFileResponse
+    public function __invoke(Sync $sync): BinaryFileResponse
     {
         $this->authorize('downloadDebugBundle', $sync);
 
