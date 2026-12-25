@@ -22,4 +22,14 @@ final class UserStorageFixture
 
         return $this;
     }
+
+    /**
+     * rmapi has an authentication file, but it holds no usable tokens.
+     */
+    public function withIncompleteReMarkableAuthentication(): self
+    {
+        $this->storage->put('.rmapi-auth', 'devicetoken: ""');
+
+        return $this;
+    }
 }
