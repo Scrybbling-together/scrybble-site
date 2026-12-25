@@ -8,9 +8,10 @@ use App\Services\Gumroad\GumroadPurchase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\FakesGumroadApi;
+use Tests\Support\RmApiHostConfig;
 use Tests\TestCase;
 
-class SyncUserControllerTest extends TestCase
+class UserShowControllerTest extends TestCase
 {
     use FakesGumroadApi, RefreshDatabase;
 
@@ -100,5 +101,25 @@ class SyncUserControllerTest extends TestCase
             ->assertStatus(Response::HTTP_OK)
             ->assertJsonPath('subscription_status.exists', null)
             ->assertJsonPath('user.id', $user->id);
+    }
+
+    public function test_user_show_reports_a_null_rmapi_host_when_no_host_is_configured()
+    {
+        RmApiHostConfig::set($this->app['config'], null);
+
+        $this->actingAs(User::factory()->create(), 'api')
+            ->getJson(route('user.show'))
+            ->assertStatus(Response::HTTP_OK)
+            ->assertJsonPath('rmapi_host', null);
+    }
+
+    public function test_user_show_reports_the_configured_rmapi_host()
+    {
+        RmApiHostConfig::set($this->app['config'], 'https://fake.local/');
+
+        $this->actingAs(User::factory()->create(), 'api')
+            ->getJson(route('user.show'))
+            ->assertStatus(Response::HTTP_OK)
+            ->assertJsonPath('rmapi_host', 'https://fake.local');
     }
 }

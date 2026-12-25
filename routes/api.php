@@ -14,7 +14,7 @@ use App\Http\Controllers\ReMarkable\ReMarkableOneTimeCodeController;
 use App\Http\Controllers\Sync\SyncDeltaController;
 use App\Http\Controllers\Sync\SyncRequestController;
 use App\Http\Controllers\Sync\SyncStatusController;
-use App\Http\Controllers\SyncUserController;
+use App\Http\Controllers\User\UserShowController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -58,5 +58,5 @@ Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static fu
     Route::post('sync/onetimecode', ReMarkableOneTimeCodeController::class)->name('remarkable.one-time-code');
     Route::delete('sync/remarkable-connection', ReMarkableDisconnectController::class)->name('remarkable.disconnect');
 
-    Route::get('/sync/user', SyncUserController::class)->name('user.show');
+    Route::get('/sync/user', UserShowController::class)->name('user.show');
 });

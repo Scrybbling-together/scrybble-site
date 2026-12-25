@@ -10,7 +10,7 @@ use Spectator\Spectator;
 use Tests\Support\FakesGumroadApi;
 use Tests\TestCase;
 
-class SyncUserControllerTest extends TestCase
+class UserShowControllerTest extends TestCase
 {
     use FakesGumroadApi;
     use RefreshDatabase;
