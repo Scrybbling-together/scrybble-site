@@ -2,8 +2,7 @@
 
 namespace App\Services;
 
-use App\Enums\GumroadSubscriptionEnd;
-use GuzzleHttp\Exception\ClientException;
+use App\Exceptions\Gumroad\GumroadLicenseNotFoundException;
 use Illuminate\Support\Facades\Auth;
 
 class GumroadService
@@ -21,31 +20,25 @@ class GumroadService
         $isLifetime = boolval($licenseObj->lifetime);
 
         try {
-            $res = $this->gumroadApi->verifyLicense($license);
-            $info = json_decode($res->getBody()->getContents(), JSON_THROW_ON_ERROR | JSON_OBJECT_AS_ARRAY);
-            $purchase = $info['purchase'];
-
-            $cancelled = $purchase[GumroadSubscriptionEnd::Cancelled->value];
-            $ended = $purchase[GumroadSubscriptionEnd::Ended->value];
-            $failed = $purchase[GumroadSubscriptionEnd::Failed->value];
-
-            $response['exists'] = true;
-            $response['licenseInformation'] = [
-                'uses' => $info['uses'],
-                'order_number' => $purchase['order_number'],
-                'sale_id' => $purchase['sale_id'],
-                'subscription_id' => $purchase['subscription_id'],
-                'active' => $cancelled === null && $ended === null && $failed === null,
-            ];
+            $verification = $this->gumroadApi->verifyLicense($license);
+        } catch (GumroadLicenseNotFoundException) {
+            $response['exists'] = false;
             $response['lifetime'] = $isLifetime;
-        } catch (ClientException $e) {
-            if ($e->getCode() === 404) {
-                $response['exists'] = false;
-                $response['lifetime'] = $isLifetime;
-            } else {
-                throw $e;
-            }
+
+            return $response;
         }
+
+        $purchase = $verification->purchase;
+
+        $response['exists'] = true;
+        $response['licenseInformation'] = [
+            'uses' => $verification->uses,
+            'order_number' => $purchase->orderNumber,
+            'sale_id' => $purchase->subscriptionId,
+            'subscription_id' => $purchase->subscriptionId,
+            'active' => $purchase->subscriptionActive,
+        ];
+        $response['lifetime'] = $isLifetime;
 
         return $response;
     }

@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\Gumroad;
 
+use App\Exceptions\Gumroad\GumroadLicenseNotFoundException;
+use App\Exceptions\Gumroad\GumroadUnavailableException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreConnectedGumroadLicenseRequest;
 use App\Models\User;
 use App\Services\GumroadApi;
 use App\Services\OnboardingStateService;
-use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Support\Facades\Auth;
-use JsonException;
 
 class GumroadLicenseConnectController extends Controller
 {
@@ -26,19 +26,18 @@ class GumroadLicenseConnectController extends Controller
         }
 
         try {
-            $res = $gumroadApi->verifyLicense($license);
-        } catch (GuzzleException) {
+            $verification = $gumroadApi->verifyLicense($license);
+        } catch (GumroadLicenseNotFoundException) {
             return response()
                 ->json(['error' => "License \"$license\" not found, did you fill it in correctly?"], 422);
-        }
-        try {
-            $data = json_decode($res->getBody(), true, 512, JSON_THROW_ON_ERROR);
-        } catch (JsonException $e) {
+        } catch (GumroadUnavailableException $e) {
+            report($e);
+
             return response()
                 ->json(['error' => 'Gumroad API error'], 503);
         }
 
-        if ($data['success']) {
+        if ($verification->accepted) {
             $user->gumroadLicense()->firstOrCreate([
                 'valid' => true,
                 'license' => $license,

@@ -2,15 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Enums\GumroadSubscriptionEnd;
 use App\Models\GumroadLicense;
 use App\Models\User;
-use Generator;
-use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Psr7\Request;
-use GuzzleHttp\Psr7\Response as GuzzleResponse;
+use App\Services\Gumroad\GumroadPurchase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\FakesGumroadApi;
 use Tests\TestCase;
@@ -53,57 +48,29 @@ class SyncUserControllerTest extends TestCase
             ->has(GumroadLicense::factory()->valid()->state(['license' => 'LICENSE-KEY']))
             ->create();
 
-        $this->gumroadApiRepliesWith([
-            'success' => true,
-            'uses' => 3,
-            'purchase' => [
-                'order_number' => 1001,
-                'sale_id' => 'sale-abc',
-                'subscription_id' => 'sub-xyz',
-                'subscription_cancelled_at' => null,
-                'subscription_ended_at' => null,
-                'subscription_failed_at' => null,
-            ],
-        ]);
+        $this->gumroadApiAccepts(new GumroadPurchase(orderNumber: 1001, saleId: 'sale-abc', subscriptionId: 'sub-xyz', subscriptionActive: true), uses: 3);
 
         $this->actingAs($user, 'api')
             ->getJson(route('user.show'))
             ->assertJsonPath('subscription_status.exists', true)
+            ->assertJsonPath('subscription_status.licenseInformation.uses', 3)
+            ->assertJsonPath('subscription_status.licenseInformation.order_number', 1001)
+            ->assertJsonPath('subscription_status.licenseInformation.sale_id', 'sale-abc')
             ->assertJsonPath('subscription_status.licenseInformation.subscription_id', 'sub-xyz')
             ->assertJsonPath('subscription_status.licenseInformation.active', true);
     }
 
-    #[DataProvider('inactiveSubscriptionTimestamps')]
-    public function test_user_show_reports_a_subscription_as_inactive(GumroadSubscriptionEnd $end)
+    public function test_user_show_reports_an_inactive_subscription()
     {
         $user = User::factory()
             ->has(GumroadLicense::factory()->valid())
             ->create();
 
-        $this->gumroadApiRepliesWith([
-            'success' => true,
-            'uses' => 1,
-            'purchase' => [
-                'order_number' => 1001,
-                'sale_id' => 'sale-abc',
-                'subscription_id' => 'sub-xyz',
-                'subscription_cancelled_at' => null,
-                'subscription_ended_at' => null,
-                'subscription_failed_at' => null,
-                $end->value => '2026-01-01T00:00:00Z',
-            ],
-        ]);
+        $this->gumroadApiAccepts(new GumroadPurchase(orderNumber: 1001, saleId: 'sale-abc', subscriptionId: 'sub-xyz', subscriptionActive: false));
 
         $this->actingAs($user, 'api')
             ->getJson(route('user.show'))
             ->assertJsonPath('subscription_status.licenseInformation.active', false);
-    }
-
-    public static function inactiveSubscriptionTimestamps(): Generator
-    {
-        foreach (GumroadSubscriptionEnd::cases() as $end) {
-            yield $end->name => [$end];
-        }
     }
 
     public function test_user_show_reports_an_unknown_license_as_not_existing()
@@ -112,11 +79,7 @@ class SyncUserControllerTest extends TestCase
             ->has(GumroadLicense::factory()->valid())
             ->create();
 
-        $this->gumroadApiRepliesWith(new ClientException(
-            'Not found',
-            new Request('POST', 'licenses/verify'),
-            new GuzzleResponse(Response::HTTP_NOT_FOUND),
-        ));
+        $this->gumroadApiDoesNotKnowTheLicense();
 
         $this->actingAs($user, 'api')
             ->getJson(route('user.show'))

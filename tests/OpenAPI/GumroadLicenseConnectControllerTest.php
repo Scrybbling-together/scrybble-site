@@ -4,8 +4,6 @@ namespace Tests\OpenAPI;
 
 use App\Models\GumroadLicense;
 use App\Models\User;
-use GuzzleHttp\Exception\RequestException;
-use GuzzleHttp\Psr7\Request;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spectator\Spectator;
 use Tests\Support\FakesGumroadApi;
@@ -30,7 +28,7 @@ class GumroadLicenseConnectControllerTest extends TestCase
 
     public function test_accepted_license_response_matches_the_spec()
     {
-        $this->gumroadApiRepliesWith(['success' => true]);
+        $this->gumroadApiAccepts();
 
         $this->actingAs(User::factory()->create(), 'api')
             ->postJson(route('gumroad.license.connect'), ['license' => 'abc'])
@@ -55,7 +53,7 @@ class GumroadLicenseConnectControllerTest extends TestCase
 
     public function test_unknown_license_response_matches_the_spec()
     {
-        $this->gumroadApiRepliesWith(new RequestException('Not found', new Request('POST', 'licenses/verify')));
+        $this->gumroadApiDoesNotKnowTheLicense();
 
         $this->actingAs(User::factory()->create(), 'api')
             ->postJson(route('gumroad.license.connect'), ['license' => 'abc'])
@@ -64,7 +62,7 @@ class GumroadLicenseConnectControllerTest extends TestCase
 
     public function test_gumroad_api_error_response_matches_the_spec()
     {
-        $this->gumroadApiRepliesWith('not json');
+        $this->gumroadApiIsUnavailable();
 
         $this->actingAs(User::factory()->create(), 'api')
             ->postJson(route('gumroad.license.connect'), ['license' => 'abc'])

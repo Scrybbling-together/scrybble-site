@@ -5,8 +5,6 @@ namespace Tests\Feature;
 use App\Enums\OnboardingState;
 use App\Models\GumroadLicense;
 use App\Models\User;
-use GuzzleHttp\Exception\RequestException;
-use GuzzleHttp\Psr7\Request;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 use Tests\Support\FakesGumroadApi;
@@ -25,7 +23,7 @@ class GumroadLicenseConnectControllerTest extends TestCase
     public function test_gumroad_license_connects_a_valid_license_and_returns_the_new_state()
     {
         $user = User::factory()->create();
-        $this->gumroadApiRepliesWith(['success' => true]);
+        $this->gumroadApiAccepts();
 
         $this->actingAs($user, 'api')
             ->postJson(route('gumroad.license.connect'), ['license' => 'abc'])
@@ -38,7 +36,7 @@ class GumroadLicenseConnectControllerTest extends TestCase
     public function test_gumroad_license_rejects_a_second_license_when_one_is_already_connected()
     {
         $user = User::factory()->has(GumroadLicense::factory()->valid())->create();
-        $this->gumroadApiRepliesWith(['success' => true]);
+        $this->gumroadApiAccepts();
 
         $this->actingAs($user, 'api')
             ->postJson(route('gumroad.license.connect'), ['license' => 'abc'])
@@ -48,7 +46,7 @@ class GumroadLicenseConnectControllerTest extends TestCase
 
     public function test_gumroad_license_rejects_a_license_gumroad_does_not_know()
     {
-        $this->gumroadApiRepliesWith(new RequestException('Not found', new Request('POST', 'licenses/verify')));
+        $this->gumroadApiDoesNotKnowTheLicense();
 
         $this->actingAs(User::factory()->create(), 'api')
             ->postJson(route('gumroad.license.connect'), ['license' => 'abc'])
@@ -56,9 +54,9 @@ class GumroadLicenseConnectControllerTest extends TestCase
             ->assertExactJson(['error' => 'License "abc" not found, did you fill it in correctly?']);
     }
 
-    public function test_gumroad_license_reports_a_gumroad_api_error_when_the_reply_is_not_json()
+    public function test_gumroad_license_reports_a_gumroad_api_error_when_gumroad_is_unavailable()
     {
-        $this->gumroadApiRepliesWith('not json');
+        $this->gumroadApiIsUnavailable();
 
         $this->actingAs(User::factory()->create(), 'api')
             ->postJson(route('gumroad.license.connect'), ['license' => 'abc'])
@@ -69,7 +67,7 @@ class GumroadLicenseConnectControllerTest extends TestCase
     public function test_gumroad_license_rejects_a_license_gumroad_does_not_accept()
     {
         $user = User::factory()->create();
-        $this->gumroadApiRepliesWith(['success' => false]);
+        $this->gumroadApiRejects();
 
         $this->actingAs($user, 'api')
             ->postJson(route('gumroad.license.connect'), ['license' => 'abc'])
