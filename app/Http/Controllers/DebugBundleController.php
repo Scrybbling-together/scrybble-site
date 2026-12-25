@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\DebugBundleAccessRequest;
 use App\Models\Sync;
 use Illuminate\Support\Facades\Storage;
 use RecursiveDirectoryIterator;
@@ -14,8 +13,10 @@ use ZipArchive;
 
 class DebugBundleController extends Controller
 {
-    public function full(DebugBundleAccessRequest $request, Sync $sync): BinaryFileResponse
+    public function full(Sync $sync): BinaryFileResponse
     {
+        $this->authorize('downloadDebugBundle', $sync);
+
         $storage = Storage::disk('efs');
         $userId = $sync->user_id;
         $syncId = $sync->sync_id;

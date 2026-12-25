@@ -62,6 +62,16 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(Sync::class);
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->can('admin');
+    }
+
+    public function owns(Sync $sync): bool
+    {
+        return $sync->user_id === $this->id;
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->can('admin');

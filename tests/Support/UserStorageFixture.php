@@ -35,10 +35,40 @@ final class UserStorageFixture
 
     /**
      * The files of the downloaded reMarkable document were extracted for this sync.
+     *
+     * @param  array<string, string>  $files  name => contents
      */
-    public function withExtractedFiles(string $syncId): self
+    public function withExtractedFiles(string $syncId, array $files = ['notebook.metadata' => '{}']): self
     {
-        $this->storage->put("jobs/{$syncId}/extractedFiles/notebook.metadata", '{}');
+        foreach ($files as $name => $contents) {
+            $this->storage->put("jobs/{$syncId}/extractedFiles/{$name}", $contents);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @param  array<string, string>  $files  name => contents
+     */
+    public function withOutputFiles(string $syncId, array $files): self
+    {
+        foreach ($files as $name => $contents) {
+            $this->storage->put("jobs/{$syncId}/out/{$name}", $contents);
+        }
+
+        return $this;
+    }
+
+    public function withProcessedZip(string $syncId, string $contents): self
+    {
+        $this->storage->put("processed/{$syncId}.zip", $contents);
+
+        return $this;
+    }
+
+    public function withInputNotebook(string $syncId, string $contents): self
+    {
+        $this->storage->put("input_documents/{$syncId}.rmn", $contents);
 
         return $this;
     }
