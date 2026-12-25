@@ -2,12 +2,25 @@ openapi: 3.2.1
 info:
   title: Scrybble API
   version: 0.1.0
+servers:
+  - url: https://scrybble.ink
+    description: Production
+  - url: https://{host}
+    description: Self-hosted
+    variables:
+      host:
+        default: scrybble.example
+tags:
+  - name: Sync
+  - name: reMarkable
+  - name: Account
 security:
   - bearerAuth: []
 paths:
   /api/sync/delta:
     get:
       operationId: sync.delta
+      tags: [Sync]
       summary: List the user's downloadable syncs
       responses:
         '200':
@@ -38,6 +51,7 @@ paths:
   /api/sync/status:
     post:
       operationId: sync.status
+      tags: [Sync]
       summary: Get the status of one sync
       requestBody:
         required: true
@@ -94,6 +108,7 @@ paths:
   /api/sync/file:
     post:
       operationId: sync.request
+      tags: [Sync]
       summary: Request a file to be synced
       requestBody:
         required: true
@@ -140,6 +155,7 @@ paths:
   /api/sync/onetimecode:
     post:
       operationId: remarkable.one-time-code
+      tags: [reMarkable]
       summary: Connect the user's reMarkable account with a one-time code
       requestBody:
         required: true
@@ -179,6 +195,7 @@ paths:
   /api/sync/remarkable-connection:
     delete:
       operationId: remarkable.disconnect
+      tags: [reMarkable]
       summary: Disconnect the user's reMarkable account and delete their sync data
       responses:
         '200':
@@ -202,6 +219,7 @@ paths:
   /api/sync/gumroadLicense:
     post:
       operationId: gumroad.license.connect
+      tags: [Account]
       summary: Connect a Gumroad license to the user's account
       requestBody:
         required: true
@@ -247,6 +265,7 @@ paths:
   /api/sync/RMFileTree:
     post:
       operationId: remarkable.file-tree
+      tags: [reMarkable]
       summary: List a folder on reMarkable
       description: Lists items in a given folder
       requestBody:
@@ -284,6 +303,7 @@ paths:
   /api/sync/search:
     post:
       operationId: remarkable.file-search
+      tags: [reMarkable]
       summary: Search for documents on reMarkable
       description: Finds documents on your reMarkable by name, tag or star. At least one filter is required.
       requestBody:
@@ -342,6 +362,7 @@ paths:
   /api/sync/remarkable-document-share:
     post:
       operationId: remarkable.document-feedback.share
+      tags: [reMarkable]
       summary: Share a synced document, with optional feedback, with the developers or with the whole community
       requestBody:
         required: true
@@ -396,6 +417,7 @@ paths:
   /api/sync/user:
     get:
       operationId: user.show
+      tags: [Account]
       summary: Show the signed-in user's account
       responses:
         '200':
@@ -440,6 +462,7 @@ paths:
   /api/sync/onboardingState:
     get:
       operationId: onboarding-state.show
+      tags: [Account]
       summary: Show how far the user is through setting up their account
       responses:
         '200':
