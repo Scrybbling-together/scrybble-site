@@ -36,7 +36,7 @@ Route::middleware('auth:api')->get('/user', function (Request $request) {
 
 Route::prefix('debug-bundle')->middleware(['web'])->group(function () {
     Route::get('{sync:sync_id}/input', DebugBundleRmdocDownloadController::class)->name('debug-bundle.rmdoc.download');
-    Route::get('{sync:sync_id}/full', [DebugBundleController::class, 'full']);
+    Route::get('{sync:sync_id}/full', [DebugBundleController::class, 'full'])->name('debug-bundle.full.download');
 });
 
 Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static function () {
