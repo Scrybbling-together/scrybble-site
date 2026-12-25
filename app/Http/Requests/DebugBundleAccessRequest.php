@@ -7,6 +7,7 @@ namespace App\Http\Requests;
 use App\Models\RemarkableDocumentShare;
 use App\Models\Sync;
 use Illuminate\Foundation\Http\FormRequest;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class DebugBundleAccessRequest extends FormRequest
 {
@@ -36,6 +37,12 @@ class DebugBundleAccessRequest extends FormRequest
         }
 
         return false;
+    }
+
+    protected function failedAuthorization(): never
+    {
+        // 404 and not 403, so a stranger can't tell an unknown sync from one that isn't theirs
+        throw new NotFoundHttpException;
     }
 
     public function rules(): array

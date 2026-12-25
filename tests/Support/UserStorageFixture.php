@@ -32,4 +32,14 @@ final class UserStorageFixture
 
         return $this;
     }
+
+    /**
+     * The files of the downloaded reMarkable document were extracted for this sync.
+     */
+    public function withExtractedFiles(string $syncId): self
+    {
+        $this->storage->put("jobs/{$syncId}/extractedFiles/notebook.metadata", '{}');
+
+        return $this;
+    }
 }

@@ -6,6 +6,7 @@ use App\Helpers\UserStorage;
 use App\Models\Sync;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Tests\Support\UserStorageFixture;
 
 /**
  * @extends Factory<Sync>
@@ -103,5 +104,13 @@ class SyncFactory extends Factory
                 'filename' => '/deleted/'.$this->faker->word().'.pdf',
             ];
         });
+    }
+
+    /**
+     * @param  callable(UserStorageFixture, Sync): mixed  $arrange  receives the owner's storage once the sync exists
+     */
+    public function withUserStorage(callable $arrange): static
+    {
+        return $this->afterCreating(fn (Sync $sync) => $arrange(new UserStorageFixture(UserStorage::get($sync->user)), $sync));
     }
 }

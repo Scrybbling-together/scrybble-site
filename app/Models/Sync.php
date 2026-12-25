@@ -46,6 +46,11 @@ class Sync extends Model
         return $query->where('completed', true)->whereNotNull('sync_id');
     }
 
+    public function shares(): HasMany
+    {
+        return $this->hasMany(RemarkableDocumentShare::class);
+    }
+
     public function logs(): HasMany
     {
         return $this->hasMany(SyncLog::class);

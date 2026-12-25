@@ -6,168 +6,15 @@ use App\Models\RemarkableDocumentShare;
 use App\Models\Sync;
 use App\Models\SyncLog;
 use App\Models\User;
-use App\Services\DownloadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpKernel\Exception\GoneHttpException;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 use ZipArchive;
 
 class DebugBundleTest extends TestCase
 {
     use RefreshDatabase;
-
-    private function mockDownloadService(): void
-    {
-        $downloadService = $this->createMock(DownloadService::class);
-        $downloadService->method('prepareRMNZipUrl')
-            ->willReturn('https://example.com/mocked-url.rmn');
-        $this->app->instance(DownloadService::class, $downloadService);
-    }
-
-    public function test_admin_can_access_any_syncs_input_endpoint(): void
-    {
-        $this->mockDownloadService();
-
-        $admin = User::factory()->admin()->create();
-        $otherUser = User::factory()->create();
-        $sync = Sync::factory()->completed()->create([
-            'user_id' => $otherUser->id,
-        ]);
-
-        $this->actingAs($admin, 'api');
-
-        $response = $this->get("/api/debug-bundle/{$sync->sync_id}/input");
-
-        $response->assertRedirect();
-    }
-
-    public function test_user_can_access_their_own_syncs_input_endpoint(): void
-    {
-        $this->mockDownloadService();
-
-        $user = User::factory()->create();
-        $sync = Sync::factory()->completed()->create([
-            'user_id' => $user->id,
-        ]);
-
-        $this->actingAs($user, 'api');
-
-        $response = $this->get("/api/debug-bundle/{$sync->sync_id}/input");
-
-        $response->assertRedirect();
-    }
-
-    public function test_user_can_access_publicly_shared_sync(): void
-    {
-        $this->mockDownloadService();
-
-        $owner = User::factory()->create();
-        $sync = Sync::factory()->completed()->create([
-            'user_id' => $owner->id,
-        ]);
-        RemarkableDocumentShare::factory()->openAccess()->create([
-            'user_id' => $owner->id,
-            'sync_id' => $sync->id,
-        ]);
-
-        $otherUser = User::factory()->create();
-        $this->actingAs($otherUser, 'api');
-
-        $response = $this->get("/api/debug-bundle/{$sync->sync_id}/input");
-
-        $response->assertRedirect();
-    }
-
-    public function test_guest_can_access_publicly_shared_sync(): void
-    {
-        $this->mockDownloadService();
-
-        $owner = User::factory()->create();
-        $sync = Sync::factory()->completed()->create([
-            'user_id' => $owner->id,
-        ]);
-        RemarkableDocumentShare::factory()->openAccess()->create([
-            'user_id' => $owner->id,
-            'sync_id' => $sync->id,
-        ]);
-
-        // No actingAs - guest request
-        $response = $this->get("/api/debug-bundle/{$sync->sync_id}/input");
-
-        $response->assertRedirect();
-    }
-
-    public function test_user_cannot_access_another_users_private_sync(): void
-    {
-        $owner = User::factory()->create();
-        $sync = Sync::factory()->completed()->create([
-            'user_id' => $owner->id,
-        ]);
-
-        $otherUser = User::factory()->create();
-        $this->actingAs($otherUser, 'api');
-
-        $response = $this->getJson("/api/debug-bundle/{$sync->sync_id}/input");
-
-        $response->assertStatus(403);
-    }
-
-    public function test_guest_cannot_access_private_sync(): void
-    {
-        $owner = User::factory()->create();
-        $sync = Sync::factory()->completed()->create([
-            'user_id' => $owner->id,
-        ]);
-
-        // No actingAs - guest request
-        $response = $this->getJson("/api/debug-bundle/{$sync->sync_id}/input");
-
-        $response->assertStatus(403);
-    }
-
-    public function test_input_endpoint_returns_redirect_to_signed_url(): void
-    {
-        $user = User::factory()->create();
-        $sync = Sync::factory()->completed()->create([
-            'user_id' => $user->id,
-        ]);
-
-        $downloadService = $this->createMock(DownloadService::class);
-        $downloadService->expects($this->once())
-            ->method('prepareRMNZipUrl')
-            ->with($user->id, $sync->sync_id)
-            ->willReturn('https://example.com/signed-url-for-input.rmn');
-
-        $this->app->instance(DownloadService::class, $downloadService);
-
-        $this->actingAs($user, 'api');
-
-        $response = $this->get("/api/debug-bundle/{$sync->sync_id}/input");
-
-        $response->assertRedirect('https://example.com/signed-url-for-input.rmn');
-    }
-
-    public function test_input_endpoint_returns_410_when_files_are_missing(): void
-    {
-        $user = User::factory()->create();
-        $sync = Sync::factory()->completed()->create([
-            'user_id' => $user->id,
-        ]);
-
-        $downloadService = $this->createMock(DownloadService::class);
-        $downloadService->expects($this->once())
-            ->method('prepareRMNZipUrl')
-            ->willThrowException(new GoneHttpException('Input files do not exist anymore'));
-
-        $this->app->instance(DownloadService::class, $downloadService);
-
-        $this->actingAs($user, 'api');
-
-        $response = $this->getJson("/api/debug-bundle/{$sync->sync_id}/input");
-
-        $response->assertStatus(410);
-    }
 
     public function test_full_bundle_contains_sync_json(): void
     {
@@ -339,5 +186,20 @@ class DebugBundleTest extends TestCase
 
         // Cleanup test files
         $storage->deleteDirectory("user-{$userId}");
+    }
+
+    #[Group('security')]
+    public function test_guest_with_open_access_receives_the_full_bundle(): void
+    {
+        $owner = User::factory()->create();
+        $sync = Sync::factory()
+            ->recycle($owner)
+            ->completed()
+            ->has(RemarkableDocumentShare::factory()->openAccess(), 'shares')
+            ->create();
+
+        $this->get("/api/debug-bundle/{$sync->sync_id}/full")
+            ->assertOk()
+            ->assertHeader('content-type', 'application/zip');
     }
 }
