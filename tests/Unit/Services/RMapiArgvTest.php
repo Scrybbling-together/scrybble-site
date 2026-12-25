@@ -73,7 +73,7 @@ final class RMapiArgvTest extends TestCase
 
     public function test_list_parses_json_from_stdout_only(): void
     {
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')
             ->willReturn($this->processOutput(
                 stdout: '[{"id":"abc","name":"Notes","type":"DocumentType"}]',
@@ -88,7 +88,7 @@ final class RMapiArgvTest extends TestCase
 
     public function test_list_throws_rm_api_json_parse_exception_on_invalid_json(): void
     {
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')
             ->willReturn($this->processOutput(stdout: 'not valid json at all'));
 
@@ -98,7 +98,7 @@ final class RMapiArgvTest extends TestCase
 
     public function test_find_throws_rm_api_json_parse_exception_on_invalid_json(): void
     {
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')
             ->willReturn($this->processOutput(stdout: 'not valid json at all'));
 
@@ -108,7 +108,7 @@ final class RMapiArgvTest extends TestCase
 
     public function test_list_throws_rm_api_list_failed_exception_on_non_zero_exit(): void
     {
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')
             ->willReturn($this->processOutput(stderr: 'rmapi: something unknown bad happened', exitCode: 1));
 
@@ -129,7 +129,7 @@ final class RMapiArgvTest extends TestCase
 
     public function test_find_parses_json_from_stdout_only(): void
     {
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')
             ->willReturn($this->processOutput(
                 stdout: '[{"id":"abc","name":"Notes","type":"DocumentType"}]',
@@ -144,7 +144,7 @@ final class RMapiArgvTest extends TestCase
 
     public function test_find_throws_rm_api_find_failed_exception_on_non_zero_exit(): void
     {
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')
             ->willReturn($this->processOutput(stderr: 'rmapi: something unknown bad happened', exitCode: 1));
 
@@ -167,7 +167,7 @@ final class RMapiArgvTest extends TestCase
 
     public function test_get_by_id_error_message_includes_rmapi_output(): void
     {
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')
             ->willReturn($this->processOutput(stderr: 'rmapi: device offline', exitCode: 1));
 
@@ -191,7 +191,7 @@ final class RMapiArgvTest extends TestCase
 
     public function test_get_error_message_includes_rmapi_output(): void
     {
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')
             ->willReturn($this->processOutput(stderr: 'rmapi: connection refused', exitCode: 1));
 
@@ -203,7 +203,7 @@ final class RMapiArgvTest extends TestCase
 
     public function test_get_throws_rm_api_zip_move_failed_exception_when_storage_move_fails(): void
     {
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')
             ->willReturn($this->processOutput(stdout: '', exitCode: 0));
 
@@ -213,7 +213,7 @@ final class RMapiArgvTest extends TestCase
 
     public function test_refresh_throws_rm_api_refresh_failed_exception_on_failure(): void
     {
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')
             ->willReturn($this->processOutput(stderr: 'rmapi: refresh failed', exitCode: 1));
 
@@ -237,7 +237,7 @@ final class RMapiArgvTest extends TestCase
 
     public function test_authenticate_throws_rm_api_invalid_code_exception_when_output_says_incorrect(): void
     {
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')
             ->willReturn($this->processOutput(stdout: 'incorrect code'));
 
@@ -247,7 +247,7 @@ final class RMapiArgvTest extends TestCase
 
     public function test_authenticate_throws_rm_api_invalid_code_exception_when_output_asks_for_the_one_time_code_again(): void
     {
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')
             ->willReturn($this->processOutput(stdout: RMapi::OUTPUT_ENTER_ONE_TIME_CODE));
 
@@ -258,7 +258,7 @@ final class RMapiArgvTest extends TestCase
     public function test_authenticate_returns_true_when_output_reports_sync_version_1_5(): void
     {
         Event::fake();
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')
             ->willReturn($this->processOutput(stdout: RMapi::OUTPUT_SYNC_VERSION_1_5));
 
@@ -267,7 +267,7 @@ final class RMapiArgvTest extends TestCase
 
     public function test_authenticate_throws_rm_api_token_creation_failed_exception_when_output_says_device_token_failure(): void
     {
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')
             ->willReturn($this->processOutput(stdout: 'failed to create a new device token'));
 
@@ -277,7 +277,7 @@ final class RMapiArgvTest extends TestCase
 
     public function test_authenticate_throws_rm_api_unknown_auth_output_exception_when_output_is_unrecognized(): void
     {
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')
             ->willReturn($this->processOutput(stdout: 'gibberish nobody understands'));
 

@@ -14,7 +14,7 @@ trait FakesRMapiOutput
      */
     private function fakeRMapiOutput(User $user, string $output): void
     {
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')->willReturn(new RMapiProcessOutput(
             combined: $output, stdout: $output, stderr: '', exitCode: 0,
         ));

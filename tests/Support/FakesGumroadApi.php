@@ -39,7 +39,7 @@ trait FakesGumroadApi
 
     private function gumroadApiReplies(callable $configure): void
     {
-        $api = $this->createMock(GumroadApi::class);
+        $api = $this->createStub(GumroadApi::class);
         $configure($api->method('verifyLicense'));
         $this->app->instance(GumroadApi::class, $api);
     }
