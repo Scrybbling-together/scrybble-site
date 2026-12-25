@@ -37,7 +37,7 @@ final class RMapiTest extends TestCase
     {
         Event::fake();
         Storage::fake('efs');
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')->willReturn($this->processOutput(stdout: 'Refreshing tree...'));
 
         $rmapi = new RMapi(User::factory()->create(), $runner);
@@ -50,7 +50,7 @@ final class RMapiTest extends TestCase
     {
         Storage::fake('efs');
         $user = User::factory()->create();
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')->willReturn($this->processOutput(exitCode: 0));
 
         $key = "rmapi:lastRefreshed:{$user->id}";
@@ -69,7 +69,7 @@ final class RMapiTest extends TestCase
         $storage = UserStorage::get($user);
         $storage->put('rmapi/tree.cache', 'cached-data');
 
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $key = "rmapi:lastRefreshed:{$user->id}";
         Redis::del($key);
 
@@ -87,7 +87,7 @@ final class RMapiTest extends TestCase
         $storage = UserStorage::get($user);
         $storage->put('Carol.rmdoc', 'fake-zip-content');
 
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')->willReturn($this->processOutput(stdout: 'downloaded'));
 
         $rmapi = new RMapi($user, $runner);
@@ -104,7 +104,7 @@ final class RMapiTest extends TestCase
     public function test_get_throws_file_not_found_exception_when_rmapi_says_file_doesnt_exist(): void
     {
         Storage::fake('efs');
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')->willReturn(
             $this->processOutput(stderr: "rmapi: file doesn't exist anywhere", exitCode: 1)
         );
@@ -120,7 +120,7 @@ final class RMapiTest extends TestCase
         $storage = UserStorage::get($user);
         $storage->put('Carol.rmdoc', 'fake-zip-content');
 
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')->willReturn($this->processOutput(stdout: 'downloaded'));
 
         $rmapi = new RMapi($user, $runner);
@@ -137,7 +137,7 @@ final class RMapiTest extends TestCase
     public function test_get_by_id_throws_file_not_found_exception_when_rmapi_says_doesnt_exist(): void
     {
         Storage::fake('efs');
-        $runner = $this->createMock(RMapiProcessRunner::class);
+        $runner = $this->createStub(RMapiProcessRunner::class);
         $runner->method('run')->willReturn(
             $this->processOutput(stderr: "this file doesn't exist", exitCode: 1)
         );

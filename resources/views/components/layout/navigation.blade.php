@@ -25,7 +25,7 @@
                         <a href="/news" class="nav-link">News</a>
                     </li>
                     <li class="nav-item" >
-                        <a href="/blog" class="nav-link">Blog</a>
+                        <a href="{{ route('blog.index') }}" class="nav-link">Blog</a>
                     </li>
                 </ul>
 

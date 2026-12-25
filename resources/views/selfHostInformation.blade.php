@@ -29,6 +29,16 @@
 <body>
 <h1>Scrybble Self-Host Information</h1>
 
+@switch($state)
+    @case(\App\Enums\SelfHostSetupState::NotAdmin)
+<p>TODO: Link to the admin section of the how-to documentation</p>
+        @break
+    @case(\App\Enums\SelfHostSetupState::NotInitialized)
+<p>This Scrybble instance has not been initialized yet.</p>
+
+<p>TODO: Link to the initialization section of the how-to documentation</p>
+        @break
+    @case(\App\Enums\SelfHostSetupState::Ready)
 <p>Copy and paste the following two fields into Obsidian -> settings -> Scrybble -> self hosted</p>
 
 <div class="info-block">
@@ -43,5 +53,6 @@
 
     <p>If not, you need to set-up the client again. Refer to the "set-up" section of <a href="https://github.com/scrybbling-together/scrybble-site.git">the readme</a> for instructions.</p>
 </div>
+@endswitch
 </body>
 </html>

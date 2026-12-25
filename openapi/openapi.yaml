@@ -1,0 +1,624 @@
+openapi: 3.2.1
+info:
+  title: Scrybble API
+  version: 0.1.0
+security:
+  - bearerAuth: []
+paths:
+  /api/sync/delta:
+    get:
+      operationId: sync.delta
+      summary: List the user's downloadable syncs
+      responses:
+        '200':
+          description: The user's syncs whose output can be downloaded now. Unfinished syncs and syncs with a deleted file are not listed.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [id, filename, download_url]
+                  properties:
+                    id:
+                      type: integer
+                      description: The sync's primary key.
+                    filename:
+                      type: string
+                      description: Path of the synced file on the reMarkable.
+                    download_url:
+                      type: string
+                      format: uri
+                      description: Signed link to download a zip of a reMarkable document processed by remarks. Expires after 5 minutes.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+  /api/sync/status:
+    post:
+      operationId: sync.status
+      summary: Get the status of one sync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sync_id]
+              properties:
+                sync_id:
+                  type: integer
+                  description: The sync's primary key, as returned in `id` by `sync.delta`.
+      responses:
+        '200':
+          description: The sync's status. A download link is included once the sync has completed.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [id, filename, completed, error]
+                properties:
+                  id:
+                    type: integer
+                    description: The sync's primary key.
+                  filename:
+                    type: string
+                    description: Path of the synced file on the reMarkable.
+                  completed:
+                    type: boolean
+                    description: Whether processing has finished.
+                  error:
+                    type: boolean
+                    description: Whether the sync failed, or has run for over 10 minutes without finishing.
+                  download_url:
+                    type: string
+                    format: uri
+                    description: Signed link to download a zip of a reMarkable document processed by remarks. Expires after 5 minutes. Only present when `completed` is true.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '410':
+          description: The sync completed, but its processed file has been deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message:
+                    type: string
+                    description: Why the request was rejected.
+  /api/sync/file:
+    post:
+      operationId: sync.request
+      summary: Request a file to be synced
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  deprecated: true
+                  description: Path of the file on the reMarkable. Deprecated; send `rmFileId` and `name` instead.
+                rmFileId:
+                  type: string
+                  description: reMarkable's identifier of the file. Takes precedence over `file` when both are sent.
+                name:
+                  type: string
+                  description: Filename of the file to sync. Required with `rmFileId`.
+              anyOf:
+                - required: [file]
+                - required: [rmFileId, name]
+      responses:
+        '200':
+          description: The sync was queued. Its status can be polled with `sync.status`.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [sync_id, filename]
+                properties:
+                  sync_id:
+                    type: integer
+                    description: The sync's primary key. Pass it as `sync_id` to `sync.status`.
+                  filename:
+                    type: string
+                    description: Filename the sync was started with.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+  /api/sync/onetimecode:
+    post:
+      operationId: remarkable.one-time-code
+      summary: Connect the user's reMarkable account with a one-time code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                  description: The one-time code that reMarkable shows when connecting a new device.
+      responses:
+        '200':
+          description: reMarkable accepted the code. The response says what the user should do next.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [newState]
+                properties:
+                  newState:
+                    $ref: '#/components/schemas/OnboardingState'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          description: The code is invalid, or reMarkable rejected it
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ValidationErrors'
+                  - $ref: '#/components/schemas/ErrorMessage'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+  /api/sync/remarkable-connection:
+    delete:
+      operationId: remarkable.disconnect
+      summary: Disconnect the user's reMarkable account and delete their sync data
+      responses:
+        '200':
+          description: The connection was reset. The response says what the user should do next.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [success, newState]
+                properties:
+                  success:
+                    type: boolean
+                    description: Always true. Failures are reported with an error status instead.
+                  newState:
+                    $ref: '#/components/schemas/OnboardingState'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+  /api/sync/gumroadLicense:
+    post:
+      operationId: gumroad.license.connect
+      summary: Connect a Gumroad license to the user's account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [license]
+              properties:
+                license:
+                  type: string
+                  description: The license key from the user's Gumroad purchase.
+      responses:
+        '200':
+          description: Gumroad accepted the license, the license is connected to your user.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [newState]
+                properties:
+                  newState:
+                    $ref: '#/components/schemas/OnboardingState'
+        '422':
+          description: The license is invalid, was not accepted, or a license is already connected
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ValidationErrors'
+                  - $ref: '#/components/schemas/ErrorMessage'
+        '503':
+          description: Gumroad's reply could not be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+  /api/sync/RMFileTree:
+    post:
+      operationId: remarkable.file-tree
+      summary: List a folder on reMarkable
+      description: Lists items in a given folder
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                path:
+                  type: string
+                  default: /
+                  description: The folder to list; defaults to the root.
+      responses:
+        '200':
+          description: The contents of the folder. Folders other than the root start with a `..` entry that points to the parent.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items, cwd]
+                properties:
+                  cwd:
+                    type: string
+                    description: The folder that was listed.
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReMarkableNode'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+  /api/sync/search:
+    post:
+      operationId: remarkable.file-search
+      summary: Search for documents on reMarkable
+      description: Finds documents on your reMarkable by name, tag or star. At least one filter is required.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query:
+                  type: [string, 'null']
+                  description: A pattern to match against document names.
+                starred:
+                  type: [boolean, 'null']
+                  description: Only return starred documents.
+                tags:
+                  type: [array, 'null']
+                  items:
+                    type: string
+                  description: Only return documents with these tags.
+              anyOf:
+                - required: [query]
+                  properties:
+                    query:
+                      type: string
+                      minLength: 1
+                - required: [starred]
+                  properties:
+                    starred:
+                      type: boolean
+                - required: [tags]
+                  properties:
+                    tags:
+                      type: array
+                      minItems: 1
+      responses:
+        '200':
+          description: The nodes that match the search.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReMarkableNode'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+  /api/sync/remarkable-document-share:
+    post:
+      operationId: remarkable.document-feedback.share
+      summary: Share a synced document, with optional feedback, with the developers or with the whole community
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sync_id, developer_access_consent_granted, open_access_consent_granted]
+              properties:
+                sync_id:
+                  type: integer
+                  description: The sync of the document to share. It must be one of your own syncs.
+                feedback:
+                  type: string
+                  maxLength: 16383
+                  description: What the user wants the developers to know about the document.
+                developer_access_consent_granted:
+                  type: boolean
+                  description: Whether the Scrybble developers may access the document, to help with the feedback.
+                open_access_consent_granted:
+                  type: boolean
+                  description: Whether anyone with the link may download the document, signed in or not, not only the Scrybble developers.
+      responses:
+        '201':
+          description: The share was stored.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [id, sync_id, feedback, developer_access_consent_granted, open_access_consent_granted, created_at]
+                properties:
+                  id:
+                    type: integer
+                  sync_id:
+                    type: integer
+                  feedback:
+                    type: [string, 'null']
+                  developer_access_consent_granted:
+                    type: boolean
+                  open_access_consent_granted:
+                    type: boolean
+                  created_at:
+                    type: string
+                    format: date-time
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+  /api/sync/user:
+    get:
+      operationId: user.show
+      summary: Show the signed-in user's account
+      responses:
+        '200':
+          description: The account of the signed-in user.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [user, subscription_status, onboarding_state, total_syncs, rmapi_host]
+                properties:
+                  user:
+                    type: object
+                    additionalProperties: false
+                    required: [id, name, email, created_at]
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      email:
+                        type: string
+                      created_at:
+                        type: string
+                        format: date-time
+                  subscription_status:
+                    oneOf:
+                      - type: 'null'
+                      - $ref: '#/components/schemas/GumroadSubscriptionStatus'
+                  onboarding_state:
+                    $ref: '#/components/schemas/OnboardingState'
+                  total_syncs:
+                    type: integer
+                    description: How many syncs the user has requested.
+                  rmapi_host:
+                    type: [string, 'null']
+                    description: The host rmapi talks to, for self-hosted setups. Null for the reMarkable cloud.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+  /api/sync/onboardingState:
+    get:
+      operationId: onboarding-state.show
+      summary: Show how far the user is through setting up their account
+      responses:
+        '200':
+          description: The user's onboarding state, as a bare JSON string.
+          content:
+            application/json:
+              schema:
+                # allOf is a necessary workaround for Spectator
+                allOf:
+                  - $ref: '#/components/schemas/OnboardingState'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+components:
+  responses:
+    ValidationFailed:
+      description: The request body is invalid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationErrors'
+    Unauthenticated:
+      description: No valid access token was provided
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [message]
+            properties:
+              message:
+                type: string
+                description: Why the request was rejected.
+    RateLimitExceeded:
+      description: Rate limit of 180 requests per minute exceeded
+      headers:
+        Retry-After:
+          description: Seconds until the client may retry.
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [message]
+            properties:
+              message:
+                type: string
+                description: Why the request was rejected.
+  schemas:
+    ErrorMessage:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string
+          description: Why the request failed.
+    ValidationErrors:
+      type: object
+      required: [message, errors]
+      properties:
+        message:
+          type: string
+          description: The first validation error.
+        errors:
+          type: object
+          description: Validation errors by field name.
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    OnboardingState:
+      type: string
+      description: How far the user is through setting up their account.
+      enum:
+        - unauthenticated
+        - setup-gumroad
+        - setup-one-time-code
+        - setup-one-time-code-again
+        - ready
+    MostRecentSync:
+      type: object
+      description: The most recent sync request for a document, as a record of whether it is still running, finished or failed.
+      additionalProperties: false
+      required: [id, filename, path, created_at, completed, error]
+      properties:
+        id:
+          type: integer
+        filename:
+          type: string
+        path:
+          type: string
+        created_at:
+          type: string
+          description: Human readable, for example "2 days ago".
+        completed:
+          type: boolean
+        error:
+          type: boolean
+    ReMarkableNode:
+      type: object
+      description: A folder or document on reMarkable, includes the most recent sync of the document.
+      required: [type, name, path, sync]
+      properties:
+        type:
+          type: string
+          enum: [d, f]
+          description: '`d` is a folder, `f` is a document.'
+        name:
+          type: string
+        path:
+          type: string
+          description: Folders end in `/`.
+        id:
+          type: string
+          description: The identifier reMarkable gives the node, a UUID.
+          examples: [4add466a-5307-4c68-ba10-92e0a4079772]
+        version:
+          type: integer
+          description: The node's version number.
+          examples: [2]
+        modifiedClient:
+          type: string
+          description: When the node was last modified, as an RFC 3339 timestamp. Empty if unknown.
+          examples: ['2024-10-11T16:48:08Z']
+        currentPage:
+          type: integer
+          description: Last page opened. Only meaningful for documents. Can be -1, unclear what that means.
+          examples: [9]
+        tags:
+          type: array
+          items:
+            type: string
+          description: Tags on the node. Does not include per-page tags. Folders can have tags too.
+          examples: [[Work, Important]]
+        starred:
+          type: boolean
+          description: Whether the node is starred. Folders can be starred too.
+        sync:
+          description: The most recent sync of this document. Always `null` for folders.
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/MostRecentSync'
+    GumroadSubscriptionStatus:
+      type: object
+      description: The state of the user's Gumroad license. The whole property is null when the user has no license.
+      required: [license, exists, lifetime]
+      properties:
+        license:
+          type: string
+          description: The license key the user connected.
+        exists:
+          type: [boolean, 'null']
+          description: Whether Gumroad knows the license. Null when Gumroad could not be reached.
+        lifetime:
+          type: boolean
+          description: Whether the license was bought as a lifetime license.
+        licenseInformation:
+          type: object
+          additionalProperties: false
+          description: Present only when Gumroad knows the license.
+          required: [uses, order_number, sale_id, subscription_id, active]
+          properties:
+            uses:
+              type: integer
+              description: How many times the license has been verified by Gumroad.
+            order_number:
+              type: integer
+            sale_id:
+              type: string
+            subscription_id:
+              type: [string, 'null']
+              description: Null for a purchase that is not a subscription.
+            active:
+              type: boolean
+              description: False once the subscription was cancelled, ended or failed.
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer

@@ -2,9 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Helpers\UserStorage;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
+use Tests\Support\UserStorageFixture;
 
 /**
  * @extends Factory<User>
@@ -53,5 +55,13 @@ class UserFactory extends Factory
                 'id' => 1,
             ];
         });
+    }
+
+    /**
+     * @param  callable(UserStorageFixture): mixed  $arrange  receives the user's storage once the user exists
+     */
+    public function withUserStorage(callable $arrange): static
+    {
+        return $this->afterCreating(fn (User $user) => $arrange(new UserStorageFixture(UserStorage::get($user))));
     }
 }
