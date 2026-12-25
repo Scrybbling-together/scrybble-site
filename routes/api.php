@@ -50,7 +50,7 @@ Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static fu
     Route::post('sync/remarkable-document-share', ReMarkableDocumentFeedbackShareController::class)->name('remarkable.document-feedback.share');
 
     Route::get('sync/delta', SyncDeltaController::class)->name('sync.delta');
-    Route::get('sync/onboardingState', OnboardingStateController::class);
+    Route::get('sync/onboardingState', OnboardingStateController::class)->name('onboarding-state.show');
     Route::post('sync/RMFileTree', ReMarkableFileTreeController::class)->name('remarkable.file-tree');
     Route::post('sync/search', ReMarkableFileSearchController::class)->name('remarkable.file-search');
 
