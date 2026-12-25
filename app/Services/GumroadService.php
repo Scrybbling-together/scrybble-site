@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\Gumroad\GumroadLicenseNotFoundException;
+use App\Exceptions\Gumroad\GumroadUnavailableException;
 use Illuminate\Support\Facades\Auth;
 
 class GumroadService
@@ -26,6 +27,13 @@ class GumroadService
             $response['lifetime'] = $isLifetime;
 
             return $response;
+        } catch (GumroadUnavailableException $e) {
+            report($e);
+
+            $response['exists'] = null;
+            $response['lifetime'] = $isLifetime;
+
+            return $response;
         }
 
         $purchase = $verification->purchase;
@@ -34,7 +42,7 @@ class GumroadService
         $response['licenseInformation'] = [
             'uses' => $verification->uses,
             'order_number' => $purchase->orderNumber,
-            'sale_id' => $purchase->subscriptionId,
+            'sale_id' => $purchase->saleId,
             'subscription_id' => $purchase->subscriptionId,
             'active' => $purchase->subscriptionActive,
         ];

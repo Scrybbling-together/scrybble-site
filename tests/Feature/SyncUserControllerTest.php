@@ -86,4 +86,19 @@ class SyncUserControllerTest extends TestCase
             ->assertStatus(Response::HTTP_OK)
             ->assertJsonPath('subscription_status.exists', false);
     }
+
+    public function test_user_show_reports_the_subscription_as_unknown_when_gumroad_is_unavailable()
+    {
+        $user = User::factory()
+            ->has(GumroadLicense::factory()->valid())
+            ->create();
+
+        $this->gumroadApiIsUnavailable();
+
+        $this->actingAs($user, 'api')
+            ->getJson(route('user.show'))
+            ->assertStatus(Response::HTTP_OK)
+            ->assertJsonPath('subscription_status.exists', null)
+            ->assertJsonPath('user.id', $user->id);
+    }
 }
