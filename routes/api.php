@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\DebugBundleController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\Gumroad\GumroadLicenseConnectController;
-use App\Http\Controllers\OnboardingStateController;
+use App\Http\Controllers\Onboarding\OnboardingStateShowController;
 use App\Http\Controllers\ReMarkable\ReMarkableDisconnectController;
 use App\Http\Controllers\ReMarkable\ReMarkableDocumentFeedbackShareController;
 use App\Http\Controllers\ReMarkable\ReMarkableFileSearchController;
@@ -50,7 +50,7 @@ Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static fu
     Route::post('sync/remarkable-document-share', ReMarkableDocumentFeedbackShareController::class)->name('remarkable.document-feedback.share');
 
     Route::get('sync/delta', SyncDeltaController::class)->name('sync.delta');
-    Route::get('sync/onboardingState', OnboardingStateController::class)->name('onboarding-state.show');
+    Route::get('sync/onboardingState', OnboardingStateShowController::class)->name('onboarding-state.show');
     Route::post('sync/RMFileTree', ReMarkableFileTreeController::class)->name('remarkable.file-tree');
     Route::post('sync/search', ReMarkableFileSearchController::class)->name('remarkable.file-search');
 

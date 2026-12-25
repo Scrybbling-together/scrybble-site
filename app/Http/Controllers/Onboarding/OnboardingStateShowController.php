@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Onboarding;
 
+use App\Http\Controllers\Controller;
 use App\Services\OnboardingStateService;
 
-class OnboardingStateController extends Controller
+class OnboardingStateShowController extends Controller
 {
     public function __invoke(OnboardingStateService $onboarding_state_service)
     {

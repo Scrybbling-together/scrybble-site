@@ -8,7 +8,7 @@ use Spectator\Spectator;
 use Tests\Support\ConfiguresEnvironment;
 use Tests\TestCase;
 
-class OnboardingStateControllerTest extends TestCase
+class OnboardingStateShowControllerTest extends TestCase
 {
     use ConfiguresEnvironment;
     use RefreshDatabase;
