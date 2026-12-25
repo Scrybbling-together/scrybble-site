@@ -6,8 +6,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\DebugBundleAccessRequest;
 use App\Models\Sync;
-use App\Services\DownloadService;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -16,17 +14,6 @@ use ZipArchive;
 
 class DebugBundleController extends Controller
 {
-    public function __construct(
-        private readonly DownloadService $downloadService,
-    ) {}
-
-    public function input(DebugBundleAccessRequest $request, Sync $sync): RedirectResponse
-    {
-        $url = $this->downloadService->prepareRMNZipUrl($sync->user_id, $sync->sync_id);
-
-        return redirect($url);
-    }
-
     public function full(DebugBundleAccessRequest $request, Sync $sync): BinaryFileResponse
     {
         $storage = Storage::disk('efs');

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\DebugBundle\DebugBundleRmdocDownloadController;
 use App\Http\Controllers\DebugBundleController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\Gumroad\GumroadLicenseConnectController;
@@ -34,7 +35,7 @@ Route::middleware('auth:api')->get('/user', function (Request $request) {
 });
 
 Route::prefix('debug-bundle')->middleware(['web'])->group(function () {
-    Route::get('{sync:sync_id}/input', [DebugBundleController::class, 'input'])->name('debug-bundle.rmdoc.download');
+    Route::get('{sync:sync_id}/input', DebugBundleRmdocDownloadController::class)->name('debug-bundle.rmdoc.download');
     Route::get('{sync:sync_id}/full', [DebugBundleController::class, 'full']);
 });
 
