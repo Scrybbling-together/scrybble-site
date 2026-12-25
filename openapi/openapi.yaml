@@ -19,6 +19,7 @@ tags:
   - name: reMarkable
   - name: Account
 security:
+  - oauth2: []
   - bearerAuth: []
 paths:
   /api/sync/delta:
@@ -646,6 +647,14 @@ components:
               type: boolean
               description: False once the subscription was cancelled, ended or failed.
   securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        deviceAuthorization:
+          deviceAuthorizationUrl: /oauth/device/code
+          tokenUrl: /oauth/token
+          refreshUrl: /oauth/token
+          scopes: {}
     bearerAuth:
       type: http
       scheme: bearer
