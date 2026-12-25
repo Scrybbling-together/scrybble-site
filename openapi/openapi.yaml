@@ -2,6 +2,10 @@ openapi: 3.2.1
 info:
   title: Scrybble API
   version: 0.1.0
+  description: |
+    The API behind Scrybble, an API used to connect your knowledge management systems.
+
+    Currently supports reMarkable and Obsidian
 servers:
   - url: https://scrybble.ink
     description: Production
