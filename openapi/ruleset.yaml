@@ -10,6 +10,7 @@ rules:
   path-keys-no-trailing-slash: true
   paths-kebab-case: true
   duplicated-entry-in-enum: true
+  no-unnecessary-combinator: true
   component-description: true
   oas3-unused-component: true
   oas3-valid-schema-example: true
