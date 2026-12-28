@@ -7,6 +7,8 @@ rules:
   operation-tags: true
   oas3-unused-component: true
   oas3-valid-schema-example: true
+  oas3-missing-example: true
+  path-params: true
   snake-case-properties:
     description: Schema property names must use snake_case
     given: "$..properties"
