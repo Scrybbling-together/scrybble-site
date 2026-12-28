@@ -6,3 +6,9 @@ snake-case-properties:
   - "$.paths['/api/sync/gumroadLicense'].post.responses['200'].content['application/json'].schema"
   - "$.components.schemas['ReMarkableNode']"
   - "$.components.schemas['GumroadSubscriptionStatus']"
+
+# Legacy non-kebab-case paths grandfathered before kebab-case enforcement.
+paths-kebab-case:
+  - "$.paths['/api/sync/gumroadLicense']"
+  - "$.paths['/api/sync/RMFileTree']"
+  - "$.paths['/api/sync/onboardingState']"
