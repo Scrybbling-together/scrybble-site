@@ -459,7 +459,7 @@ paths:
                     description: How many syncs the user has requested.
                   rmapi_host:
                     type: [string, 'null']
-                    description: The host rmapi talks to, for self-hosted setups. Null for the reMarkable cloud.
+                    description: The host rMAPI talks to, for self-hosted setups. Null for the reMarkable cloud.
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '429':

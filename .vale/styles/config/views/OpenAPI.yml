@@ -1,0 +1,9 @@
+engine: dasel
+scopes:
+  - name: title
+    expr: info.title
+  - name: summary
+    expr: search(has("summary")).map(summary)
+  - name: description
+    expr: search(has("description")).map(description)
+    type: md

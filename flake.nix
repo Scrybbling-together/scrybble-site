@@ -48,6 +48,7 @@
           packages = with pkgs; [
             gum
             vacuum-go
+            vale
           ];
 
           WWWGROUP = 1000;
@@ -62,11 +63,12 @@
             - Use [sail](https://laravel.com/docs/11.x/sail) for interacting with _Laravel_, _docker_ and _composer_
             - Use [node](https://nodejs.org) for the frontend
             - Use [vacuum](https://quobix.com/vacuum/) to lint the OpenAPI spec (\`vacuum lint openapi/openapi.yaml\`)
+            - Use [vale](https://vale.sh/) to lint prose and documentation
 
             ## Running
 
             - \`sail up -d\` to start the backend
-            - \`bun run dev\` to start the frontend
+            - \`npm run dev\` to start the frontend
 
             EOF
           '';
