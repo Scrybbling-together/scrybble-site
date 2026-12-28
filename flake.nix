@@ -41,16 +41,14 @@
       in {
         devShells.default = pkgs.mkShell {
           buildInputs = [
-            # TODO: Deprecated in favor of bun
             pkgs.nodejs_22
-            pkgs.bun
             pkgs.imagemagick
-            php.scrybble-php
-            php.scrybble-php.packages.composer
-            setup-script
           ];
 
-          packages = with pkgs; [ gum ];
+          packages = with pkgs; [
+            gum
+            vacuum-go
+          ];
 
           WWWGROUP = 1000;
           WWWUSER = 1000;
@@ -62,7 +60,8 @@
             # Welcome to the Scrybble development environment :)
 
             - Use [sail](https://laravel.com/docs/11.x/sail) for interacting with _Laravel_, _docker_ and _composer_
-            - Use [bun](https://bun.sh/) for the frontend
+            - Use [node](https://nodejs.org) for the frontend
+            - Use [vacuum](https://quobix.com/vacuum/) to lint the OpenAPI spec (\`vacuum lint openapi/openapi.yaml\`)
 
             ## Running
 

@@ -1,0 +1,3 @@
+ruleset: ./openapi/ruleset.yaml
+base: ./openapi
+no-update-check: true
