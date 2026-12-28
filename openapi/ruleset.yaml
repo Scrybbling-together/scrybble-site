@@ -1,0 +1,18 @@
+extends: [[vacuum:oas, off]]
+
+rules:
+  oas3-schema: true
+  operation-operationId: true
+  operation-operationId-unique: true
+  operation-tags: true
+  oas3-unused-component: true
+  oas3-valid-schema-example: true
+  snake-case-properties:
+    description: Schema property names must use snake_case
+    given: "$..properties"
+    severity: error
+    then:
+      field: "@key"
+      function: casing
+      functionOptions:
+        type: snake
