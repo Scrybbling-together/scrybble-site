@@ -5,9 +5,14 @@ rules:
   operation-operationId: true
   operation-operationId-unique: true
   operation-tags: true
+  operation-tag-defined: true
+  no-ambiguous-paths: true
+  path-keys-no-trailing-slash: true
+  duplicated-entry-in-enum: true
   oas3-unused-component: true
   oas3-valid-schema-example: true
   oas3-missing-example: true
+  oas3-parameter-description: true
   path-params: true
   snake-case-properties:
     description: Schema property names must use snake_case
