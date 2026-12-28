@@ -161,8 +161,8 @@ We're almost done configuring the server!
 
 The last thing you need to do is run the set-up on the server itself.
 
-There are three simple steps. You need to generate the encryption key used by Laravel, set-up an admin account, and
-lastly set up the OAuth authentication server.
+There are three steps. You need to generate the encryption key used by Laravel, set-up an admin account, and
+lastly configure the OAuth authentication server.
 
 If this sounds like magic to you, don't worry, just follow the steps carefully and you'll be fine :)
 
@@ -182,7 +182,8 @@ an [alias](https://www.geeksforgeeks.org/alias-command-in-linux-with-examples/)!
     - Additionally, this account is what you use to log in to your Scrybble dashboard on the website.
 3. Run `docker compose -f docker-compose.selfhosted.yml exec --user www-data app php artisan passport:install`
 4. Run `docker compose -f docker-compose.selfhosted.yml exec --user www-data app php artisan passport:client --device`
-    - It is essential that you store the client secret somewhere safe
+   - The client must be named `scrybble-device-flow`, otherwise it will not work
+   - It is essential that you store the client secret somewhere safe
 
 If you mess up in the set-up stage, you can start over from fresh by running
 
@@ -203,7 +204,7 @@ name if you set it up using a domain name. Otherwise fill in "http://localhost"
 
 If you are using a different port that port 80, you can configure that in the same Endpoint field.
 
-For the client secret, you need to visit "http://{YOUR DOMAIN}/client-secret".
+For the client secret, you need to visit "http://{YOUR DOMAIN}/self-host-setup".
 
 That's it! You should be able to use your own self-hosted Scrybble now :)
 
