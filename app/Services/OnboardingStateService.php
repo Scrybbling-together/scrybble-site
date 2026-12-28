@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\DeploymentEnvironment;
+use App\Enums\OnboardingState;
 use App\Exceptions\MissingRMApiAuthenticationTokenException;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -11,7 +12,7 @@ class OnboardingStateService
 {
     public function __construct(public RMapi $rmapi) {}
 
-    public function getState(): string
+    public function getState(): OnboardingState
     {
         /**
          * @var User
@@ -19,21 +20,21 @@ class OnboardingStateService
         $user = Auth::user();
 
         if (! $user) {
-            return 'unauthenticated';
+            return OnboardingState::Unauthenticated;
         }
 
         if (DeploymentEnvironment::current()->isCommercial() && ! $user->gumroadLicense()->exists()) {
-            return 'setup-gumroad';
+            return OnboardingState::SetupGumroad;
         }
 
         try {
             if (! $this->rmapi->isAuthenticated()) {
-                return 'setup-one-time-code';
+                return OnboardingState::SetupOneTimeCode;
             }
         } catch (MissingRMApiAuthenticationTokenException $e) {
-            return 'setup-one-time-code-again';
+            return OnboardingState::SetupOneTimeCodeAgain;
         }
 
-        return 'ready';
+        return OnboardingState::Ready;
     }
 }

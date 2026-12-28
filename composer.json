@@ -32,6 +32,7 @@
         "brianium/paratest": "^7.20",
         "fakerphp/faker": "^1.9.1",
         "filament/upgrade": "^4.0",
+        "hotmeteor/spectator": "^3.0",
         "laravel/pint": "^1.30",
         "laravel/sail": "^1.0.1",
         "mockery/mockery": "^1.4.4",

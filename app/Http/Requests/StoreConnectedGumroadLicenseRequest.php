@@ -11,7 +11,7 @@ class StoreConnectedGumroadLicenseRequest extends FormRequest
     {
         return [
             'license' => [
-                'filled',
+                'required',
                 'string',
             ],
         ];

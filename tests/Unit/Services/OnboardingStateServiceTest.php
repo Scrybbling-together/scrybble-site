@@ -3,6 +3,7 @@
 namespace Tests\Unit\Services;
 
 use App\Enums\DeploymentEnvironment;
+use App\Enums\OnboardingState;
 use App\Models\User;
 use App\Services\OnboardingStateService;
 use App\Services\RMapi;
@@ -22,6 +23,6 @@ class OnboardingStateServiceTest extends TestCase
 
         $service = new OnboardingStateService(Mockery::mock(RMapi::class));
 
-        $this->assertSame('setup-gumroad', $service->getState());
+        $this->assertSame(OnboardingState::SetupGumroad, $service->getState());
     }
 }

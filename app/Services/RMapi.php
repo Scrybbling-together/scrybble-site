@@ -31,6 +31,16 @@ use Illuminate\Support\Str;
 
 class RMapi
 {
+    public const OUTPUT_REFRESHING = 'refresh';
+
+    public const OUTPUT_SYNC_VERSION_1_5 = 'syncversion: 1.5';
+
+    public const OUTPUT_INCORRECT_CODE = 'incorrect';
+
+    public const OUTPUT_ENTER_ONE_TIME_CODE = 'enter one-time code';
+
+    public const OUTPUT_TOKEN_CREATION_FAILED = 'failed to create a new device token';
+
     private Filesystem $storage;
 
     private int $userId;
@@ -70,15 +80,15 @@ class RMapi
         $result = $this->runner->run(argv: [], stdin: $code);
 
         $commandOutput = Str::lower($result->combined);
-        if (Str::contains($commandOutput, 'refresh') || Str::contains($commandOutput, 'syncversion: 1.5')) {
+        if (Str::contains($commandOutput, self::OUTPUT_REFRESHING) || Str::contains($commandOutput, self::OUTPUT_SYNC_VERSION_1_5)) {
             event(new ReMarkableAuthenticatedEvent);
 
             return true;
         }
-        if (Str::contains($commandOutput, 'incorrect') || Str::contains($commandOutput, 'enter one-time code')) {
+        if (Str::contains($commandOutput, self::OUTPUT_INCORRECT_CODE) || Str::contains($commandOutput, self::OUTPUT_ENTER_ONE_TIME_CODE)) {
             throw new RMApiInvalidCodeException('Invalid code');
         }
-        if (Str::contains($commandOutput, 'failed to create a new device token')) {
+        if (Str::contains($commandOutput, self::OUTPUT_TOKEN_CREATION_FAILED)) {
             throw new RMApiTokenCreationFailedException('Failed to create token');
         }
         throw new RMApiUnknownAuthOutputException("Authentication produced unrecognized output (exit code {$result->exitCode}): {$result->combined}");

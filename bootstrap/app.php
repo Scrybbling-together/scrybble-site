@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SelfHostedMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias(['deployment.self-hosted' => SelfHostedMiddleware::class]);
         $middleware->trustProxies(at: [
             '172.16.0.0/12',
         ], headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);

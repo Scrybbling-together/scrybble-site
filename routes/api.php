@@ -2,18 +2,20 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\ConnectedGumroadLicenseController;
-use App\Http\Controllers\DebugBundleController;
-use App\Http\Controllers\DownloadController;
-use App\Http\Controllers\FileController;
-use App\Http\Controllers\InspectSyncController;
-use App\Http\Controllers\OnboardingStateController;
-use App\Http\Controllers\OnetimecodeController;
-use App\Http\Controllers\ReMarkableDocumentFeedbackController;
-use App\Http\Controllers\ResetReMarkableConnectionController;
-use App\Http\Controllers\RMFiletreeController;
-use App\Http\Controllers\SyncController;
-use App\Http\Controllers\SyncUserController;
+use App\Http\Controllers\DebugBundle\DebugBundleFullDownloadController;
+use App\Http\Controllers\DebugBundle\DebugBundleRmdocDownloadController;
+use App\Http\Controllers\Gumroad\GumroadLicenseConnectController;
+use App\Http\Controllers\Onboarding\OnboardingStateShowController;
+use App\Http\Controllers\ReMarkable\ReMarkableDisconnectController;
+use App\Http\Controllers\ReMarkable\ReMarkableDocumentFeedbackShareController;
+use App\Http\Controllers\ReMarkable\ReMarkableFileSearchController;
+use App\Http\Controllers\ReMarkable\ReMarkableFileTreeController;
+use App\Http\Controllers\ReMarkable\ReMarkableOneTimeCodeController;
+use App\Http\Controllers\Sync\SyncDeltaController;
+use App\Http\Controllers\Sync\SyncDownloadController;
+use App\Http\Controllers\Sync\SyncRequestController;
+use App\Http\Controllers\Sync\SyncStatusController;
+use App\Http\Controllers\User\UserShowController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -33,30 +35,25 @@ Route::middleware('auth:api')->get('/user', function (Request $request) {
 });
 
 Route::prefix('debug-bundle')->middleware(['web'])->group(function () {
-    Route::get('{sync:sync_id}/input', [DebugBundleController::class, 'input']);
-    Route::get('{sync:sync_id}/full', [DebugBundleController::class, 'full']);
+    Route::get('{sync:sync_id}/input', DebugBundleRmdocDownloadController::class)->name('debug-bundle.rmdoc.download');
+    Route::get('{sync:sync_id}/full', DebugBundleFullDownloadController::class)->name('debug-bundle.full.download');
 });
 
 Route::group(['middleware' => ['auth:api', 'throttle:180,1']], routes: static function () {
-    Route::get('prmdownload/{path}', [DownloadController::class, 'download'])
-        ->middleware('auth:api')
-        ->where('path', '.*')
-        ->name('prmdownload');
+    Route::get('sync/{sync:sync_id}/download', SyncDownloadController::class)->name('sync.download');
+    Route::post('sync/file', SyncRequestController::class)->name('sync.request');
+    Route::post('sync/status', SyncStatusController::class)->name('sync.status');
 
-    Route::post('sync/file', [FileController::class, 'show']);
-    Route::post('sync/status', [SyncController::class, 'show']);
+    Route::post('sync/remarkable-document-share', ReMarkableDocumentFeedbackShareController::class)->name('remarkable.document-feedback.share');
 
-    Route::post('sync/remarkable-document-share', [ReMarkableDocumentFeedbackController::class, 'store']);
+    Route::get('sync/delta', SyncDeltaController::class)->name('sync.delta');
+    Route::get('sync/onboardingState', OnboardingStateShowController::class)->name('onboarding-state.show');
+    Route::post('sync/RMFileTree', ReMarkableFileTreeController::class)->name('remarkable.file-tree');
+    Route::post('sync/search', ReMarkableFileSearchController::class)->name('remarkable.file-search');
 
-    Route::get('sync/delta', [SyncController::class, 'index']);
-    Route::get('sync/onboardingState', OnboardingStateController::class);
-    Route::post('sync/RMFileTree', [RMFiletreeController::class, 'index']);
-    Route::post('sync/search', [RMFiletreeController::class, 'search']);
-    Route::get('sync/inspect-sync', [InspectSyncController::class, 'index']);
+    Route::post('sync/gumroadLicense', GumroadLicenseConnectController::class)->name('gumroad.license.connect');
+    Route::post('sync/onetimecode', ReMarkableOneTimeCodeController::class)->name('remarkable.one-time-code');
+    Route::delete('sync/remarkable-connection', ReMarkableDisconnectController::class)->name('remarkable.disconnect');
 
-    Route::post('sync/gumroadLicense', [ConnectedGumroadLicenseController::class, 'store']);
-    Route::post('sync/onetimecode', [OnetimecodeController::class, 'create']);
-    Route::delete('sync/remarkable-connection', [ResetReMarkableConnectionController::class, 'destroy']);
-
-    Route::get('/sync/user', SyncUserController::class);
+    Route::get('/sync/user', UserShowController::class)->name('user.show');
 });

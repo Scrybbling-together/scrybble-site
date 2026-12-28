@@ -32,7 +32,7 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
     protected function gate(): void
     {
         Gate::define('viewHorizon', static function ($user) {
-            return $user->id === 1;
+            return $user->can('admin');
         });
     }
 }

@@ -36,39 +36,40 @@
         <div class="container">
             <div class="d-flex flex-column gap-4" style="max-width: 40rem; margin: 0 auto;">
 
-                <!-- Post: Understanding the reMarkable coordinate system -->
-                <article class="card shadow-sm">
-                    <div class="card-body d-flex flex-column">
-                        <div class="mb-2">
-                            <span class="badge bg-primary">Explorable Explanation</span>
-                        </div>
-
-                        <h3 class="card-title h4">
-                            <a href="{{ route('blog.show', 'understanding-remarkable-coordinate-system') }}"
-                               class="text-decoration-none text-dark">
-                                Understanding the reMarkable coordinate system
-                            </a>
-                        </h3>
-
-                        <p class="card-text text-muted flex-grow-1">
-                            reMarkable's coordinate system is a little different from what you're used to. In this interactive explorable explanation, we look at how the reMarkable coordinate system works, why the origin is in the horizontal center, and how it powers zooming, panning, and cross-device notebook scaling.
-                        </p>
-
-                        <div class="mt-auto">
-                            <div class="d-flex justify-content-between align-items-center text-muted small">
-                                <span>By Laura Brekelmans</span>
-                                <span>2nd of August, 2026</span>
+                @foreach($posts as $post)
+                    <article class="card shadow-sm">
+                        <div class="card-body d-flex flex-column">
+                            <div class="mb-2">
+                                <span class="badge bg-primary">{{ $post->label }}</span>
                             </div>
 
-                            <div class="mt-2">
-                                <a href="{{ route('blog.show', 'understanding-remarkable-coordinate-system') }}"
-                                   class="btn btn-primary btn-sm">
-                                    Read Article
+                            <h3 class="card-title h4">
+                                <a href="{{ route('blog.show', $post->slug) }}"
+                                   class="text-decoration-none text-dark">
+                                    {{ $post->title }}
                                 </a>
+                            </h3>
+
+                            <p class="card-text text-muted flex-grow-1">
+                                {{ $post->excerpt }}
+                            </p>
+
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center text-muted small">
+                                    <span>By {{ $post->author }}</span>
+                                    <time datetime="{{ $post->date->toDateString() }}">{{ $post->date->isoFormat('LL') }}</time>
+                                </div>
+
+                                <div class="mt-2">
+                                    <a href="{{ route('blog.show', $post->slug) }}"
+                                       class="btn btn-primary btn-sm">
+                                        Read Article
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </article>
+                    </article>
+                @endforeach
 
             </div>
         </div>

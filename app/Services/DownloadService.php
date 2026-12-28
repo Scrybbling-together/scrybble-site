@@ -7,6 +7,7 @@ use App\Helpers\UserStorage;
 use App\Models\User;
 use Eloquent\Pathogen\RelativePath;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpKernel\Exception\GoneHttpException;
 use UnexpectedValueException;
 
@@ -34,10 +35,10 @@ class DownloadService
     {
         $storage = UserStorage::get(User::find($user_id));
 
-        $path = "processed/{$sync_id}.zip";
-        if ($storage->exists($path)) {
-            return $storage->temporaryUrl($path, now()->addMinutes(5));
+        if (! $storage->exists("processed/{$sync_id}.zip")) {
+            throw new GoneHttpException("File with sync id {$sync_id} has been deleted");
         }
-        throw new GoneHttpException("File with sync id {$sync_id} has been deleted");
+
+        return URL::temporarySignedRoute('sync.download', now()->addMinutes(5), ['sync' => $sync_id]);
     }
 }

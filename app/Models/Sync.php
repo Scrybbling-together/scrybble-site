@@ -16,6 +16,8 @@ class Sync extends Model
 {
     use HasFactory;
 
+    public const STUCK_AFTER_MINUTES = 10;
+
     protected $table = 'sync';
 
     protected $fillable = [
@@ -44,6 +46,11 @@ class Sync extends Model
         return $query->where('completed', true)->whereNotNull('sync_id');
     }
 
+    public function shares(): HasMany
+    {
+        return $this->hasMany(RemarkableDocumentShare::class);
+    }
+
     public function logs(): HasMany
     {
         return $this->hasMany(SyncLog::class);
@@ -52,7 +59,7 @@ class Sync extends Model
     public function hasError(): bool
     {
         $definiteError = $this->logs()->where('severity', 'error')->count() > 0;
-        $isOld = $this->created_at->addMinutes(10)->lessThan(now());
+        $isOld = $this->created_at->addMinutes(self::STUCK_AFTER_MINUTES)->lessThan(now());
 
         return (! $this->completed && $isOld) || $definiteError;
     }
