@@ -1,0 +1,5 @@
+ruleset: ./openapi/ruleset.yaml
+base: ./openapi
+no-update-check: true
+lint:
+  ignore-file: ./openapi/vacuum-ignore.yaml

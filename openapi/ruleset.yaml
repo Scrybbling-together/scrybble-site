@@ -1,0 +1,28 @@
+extends: [[vacuum:oas, off]]
+
+rules:
+  oas3-schema: true
+  operation-operationId: true
+  operation-operationId-unique: true
+  operation-tags: true
+  operation-tag-defined: true
+  no-ambiguous-paths: true
+  path-keys-no-trailing-slash: true
+  paths-kebab-case: true
+  duplicated-entry-in-enum: true
+  no-unnecessary-combinator: true
+  component-description: true
+  oas3-unused-component: true
+  oas3-valid-schema-example: true
+  oas3-missing-example: true
+  oas3-parameter-description: true
+  path-params: true
+  snake-case-properties:
+    description: Schema property names must use snake_case
+    given: "$..properties"
+    severity: error
+    then:
+      field: "@key"
+      function: casing
+      functionOptions:
+        type: snake
